@@ -12,7 +12,8 @@ namespace WorldCreation
         readonly DesktopMotion motion=new DesktopMotion();
         float pitch,yaw;
         Text viewButton,navGuide;
-        bool StartedTyping=>requestBox.isFocused || (EventSystem.current &&
+        AudioListener mutedEars;
+        bool StartedTyping=>pillTyping || requestBox.isFocused || (EventSystem.current &&
             EventSystem.current.currentSelectedGameObject==requestBox.gameObject);
 
         void OpenView()
@@ -31,6 +32,10 @@ namespace WorldCreation
             yaw=angles.y;
             pitch=Mathf.DeltaAngle(0,angles.x);
             inspection.enabled=true;
+            // Hear positional sounds from wherever the desktop camera flies.
+            mutedEars=FindAnyObjectByType<AudioListener>();
+            if(mutedEars) mutedEars.enabled=false;
+            inspection.gameObject.AddComponent<AudioListener>();
         }
 
         void ToggleView()
@@ -53,6 +58,9 @@ namespace WorldCreation
             if(viewButton) viewButton.text="Inspect island";
             if(!inspection) return;
             inspection.enabled=false;
+            Destroy(inspection.GetComponent<AudioListener>());
+            if(mutedEars) mutedEars.enabled=true;
+            mutedEars=null;
             Destroy(inspection.gameObject);
             inspection=null;
         }

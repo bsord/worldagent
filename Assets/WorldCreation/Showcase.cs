@@ -12,6 +12,15 @@ namespace WorldCreation
         // One-shot editor preview. The normal Game camera stays live until the user stops Play.
 #if UNITY_EDITOR_WIN
         const string Flag="WorldCreation.Gallery";
+        const string BaseWorld="WorldCreation.BaseWorld",BaseMenu="Tools/Lantern Sound/Start Play in plain base world";
+        [UnityEditor.MenuItem(BaseMenu)]
+        static void ToggleBase()=>UnityEditor.EditorPrefs.SetBool(BaseWorld,!UnityEditor.EditorPrefs.GetBool(BaseWorld,false));
+        [UnityEditor.MenuItem(BaseMenu,true)]
+        static bool ShowBase()
+        {
+            UnityEditor.Menu.SetChecked(BaseMenu,UnityEditor.EditorPrefs.GetBool(BaseWorld,false));
+            return true;
+        }
         [UnityEditor.MenuItem("Tools/Lantern Sound/Explore saved world")]
         static void Explore()
         {
@@ -28,8 +37,12 @@ namespace WorldCreation
         internal void SelectSetting()
         {
 #if UNITY_EDITOR_WIN
-            GallerySetting=UnityEditor.SessionState.GetBool(Flag,false);
+            // Pressing Play opens the same saved world as the Quest build. Test runs load the scene
+            // later than the first frames and keep the plain base world, as does the menu toggle.
+            GallerySetting=UnityEditor.SessionState.GetBool(Flag,false) ||
+                (!UnityEditor.EditorPrefs.GetBool(BaseWorld,false) && Time.frameCount<4);
             UnityEditor.SessionState.EraseBool(Flag);
+            Debug.Log($"[Gallery] saved world {GallerySetting} / base pref {UnityEditor.EditorPrefs.GetBool(BaseWorld,false)} / frame {Time.frameCount}");
 #elif UNITY_ANDROID
             GallerySetting=true;
 #endif
@@ -46,13 +59,13 @@ namespace WorldCreation
         internal IEnumerator Showcase(Func<string,byte[]> assets=null, Action<string> trace=null)
         {
             while(Busy)yield return null;
-            if(Revision!=1 || current==null)yield break;
+            if(Revision!=1 || current==null) { Debug.Log($"[Gallery] not replayed / revision {Revision}"); yield break; }
             assets??=Asset;
             Dress(assets("bindings"),assets("foliage"),assets("stone"));
             foreach(string turn in new[]{"design","refinement","chalet","tower","site","panel","kiln"})
             {
                 var lines=System.Text.Encoding.UTF8.GetString(assets(turn)).Split(new[]{'\n','\r'},StringSplitOptions.RemoveEmptyEntries);
-                if(!ReplayDesign(lines,s=>new ImageJob(s,assets(turn switch {"design"=>s.Name,"refinement"=>"facade","chalet"=>"siding","tower"=>"masonry",_=>"interior"}))))yield break;
+                if(!ReplayDesign(lines,s=>new ImageJob(s,assets(turn switch {"design"=>s.Name,"refinement"=>"facade","chalet"=>"siding","tower"=>"masonry",_=>"interior"})))) { Debug.Log($"[Gallery] could not start {turn} / {Status}"); yield break; }
                 while(Busy && !Reviewing)yield return null;
                 trace?.Invoke(turn+" "+Status+" "+SessionTriangles);
                 if(Reviewing && CanKeep && !PartialPreview) KeepActions();

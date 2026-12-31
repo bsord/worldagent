@@ -187,6 +187,8 @@ namespace WorldCreation
         {
             ReleaseDetail();
             ReleaseSky();
+            ClearLife();
+            ClearPointing();
             floor?.Release();floor=null;
             SetFootprint(new[]{-5000,-5000,5000,0});
             initialLight?.Restore(sun);initialLight=null;

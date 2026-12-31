@@ -93,7 +93,7 @@ namespace WorldCreation
             }
             panel.gameObject.AddComponent<Image>().color = new Color32(15, 27, 46, 247);
 #if UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && !UNITY_EDITOR)
-            if(DesktopAgent) { BuildTextPanel(canvas.transform); return; }
+            if(DesktopAgent) { BuildTextPanel(canvas.transform); BuildDesktopPill(canvas.transform); return; }
 #endif
 #if UNITY_EDITOR_WIN || ((UNITY_ANDROID || UNITY_STANDALONE_WIN) && !UNITY_EDITOR)
             if(HeadsetAgent) { BuildHeadset(); return; }
@@ -269,6 +269,7 @@ namespace WorldCreation
 #if UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && !UNITY_EDITOR)
             if(DesktopAgent)
             {
+                TickDesktopPill();
                 bool review=builder.Landscape.Reviewing;
                 if(!review && keyboard!=null && keyboard.escapeKey.wasPressedThisFrame)
                 {
@@ -387,7 +388,8 @@ namespace WorldCreation
         void Type(char ch)
         {
 #if UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && !UNITY_EDITOR)
-            if(DesktopAgent || HeadsetAgent) return;
+            if(DesktopAgent) { TypePill(ch); return; }
+            if(HeadsetAgent) return;
 #endif
             if (!char.IsControl(ch) && !immersive && draft.Length < (agentMode ? 1200 : 42)) draft += ch;
         }

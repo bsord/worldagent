@@ -50,6 +50,10 @@ namespace WorldCreation
 
         void LateUpdate()
         {
+#if UNITY_EDITOR_WIN || ((UNITY_ANDROID || UNITY_STANDALONE_WIN) && !UNITY_EDITOR)
+            TickLife();
+            DrawPointing();
+#endif
             BoxNotice="";
             var h=WorldHalfSize;
             if(!(h.x>0 && h.y>0 && h.z>0) || float.IsInfinity(h.x+h.y+h.z))

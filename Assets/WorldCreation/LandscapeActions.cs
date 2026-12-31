@@ -38,6 +38,7 @@ namespace WorldCreation
         internal bool StartActions(string prompt,IResponseLines provider,bool preserveValidParts=false)
         {
             if(Busy || current==null) return false;
+            RestLife();
             var catalog=regions.Where(p=>Tint(p.Value.renderer.transform)=="atlas")
                 .ToDictionary(p=>p.Key,p=>p.Value.description);
             var snapshot=new StringBuilder($"Revision {Revision}. View box +/-{XYZ(WorldHalfSize)} mm around origin. ID parent worldXYZmm sizeXYZmm / optional name and state\n");
@@ -59,19 +60,32 @@ namespace WorldCreation
                 if(tint!="atlas") snapshot.Append(" tint="+tint);
                 snapshot.AppendLine();
             }
-            snapshot.AppendLine("Editable regions:");
+            snapshot.AppendLine("Editable regions (ID.part / name / finish / at=center and size in the owner's LOCAL mm, usable for attachment positions):");
+            var corners=new Dictionary<Mesh,Vector3[]>();
             foreach(var pair in catalog)
             {
                 string owner=pair.Key.Split('.')[0];
                 var label=current.components.TryGetValue(owner,out var parts) && parts.TryGetValue(pair.Key,out var part) ? part : "";
                 var region=regions[pair.Key];
                 string light=region.lamp==null?"":" lamp "+string.Join(",",region.lamp);
-                snapshot.AppendLine(pair.Key+" "+label+" "+pair.Value+light+" relief "+region.relief);
+                string place="";
+                if(region.mesh && region.corners.Length>0)
+                {
+                    if(!corners.TryGetValue(region.mesh,out var points)) corners[region.mesh]=points=region.mesh.vertices;
+                    var extent=new Bounds(points[region.corners[0]],Vector3.zero);
+                    foreach(int k in region.corners) extent.Encapsulate(points[k]);
+                    place=" at="+XYZ(extent.center)+" size="+XYZ(extent.size);
+                }
+                snapshot.AppendLine(pair.Key+" "+label+" "+pair.Value+light+" relief "+region.relief+place);
             }
+            snapshot.Append(LifeInfo());
+            snapshot.Append(PointingInfo());
             string input;
             try { input=Conversation.Context(current.items.Keys)+WorldActions.Input(prompt,snapshot.ToString()); }
             catch(FormatException e) { notice=e.Message; noticeUntil=Time.realtimeSinceStartupAsDouble+6;return false; }
             requestText=prompt;
+            Debug.Log($"[Scene agent] request {input.Length} characters / {current.items.Count} entities / {catalog.Count} regions / {LifeCount} attachments / pointing {PointingLabel}");
+            ClearPointing();
             if(provider is QuestOpenAI direct)imageFactory=direct.Image;
             originalInput=input;
             return StartSteps(QuestMesh.Records(provider,input),catalog,false,preserveValidParts);
@@ -238,7 +252,12 @@ namespace WorldCreation
                 ShowPart(b,s.Part);
                 return;
             }
-            if(s.Op=="floor" || s.Op=="sky" || s.Op=="lighting")
+            if(s.Life!=null)
+            {
+                PreviewLife(s.Life);
+                summary=s.Op+" "+id+(s.Op=="animate"?"":" "+s.Life.Slot)+(s.Life.Remove?" off":" / "+s.Life.Brief);
+            }
+            else if(s.Op=="floor" || s.Op=="sky" || s.Op=="lighting")
             {
                 EnvironmentPreview(s);
                 summary=s.Op;
@@ -355,6 +374,15 @@ namespace WorldCreation
             if(s.Op=="floor")label="walking area";
             if(s.Op=="sky")label="sky";
             if(s.Op=="lighting")label="lighting";
+            if(id=="@world")label="the world";
+            if(s.Life!=null)
+            {
+                string what=s.Op switch {"animate"=>"motion","emit"=>s.Life.Slot.Replace('_',' ')+" effect","glow"=>s.Life.Slot.Replace('_',' ')+" light",_=>s.Life.Slot.Replace('_',' ')+" sound"};
+                descriptions.Add(s.Life.Remove?"Removed "+what+" from "+label:s.Op=="animate"?"Animated "+label:"Added "+what+" to "+label);
+                Status="Preview / "+summary;
+                Debug.Log("[Scene agent] "+Status);
+                return;
+            }
             string verb=s.Op switch {
                 "floor" or "sky" or "lighting"=>"Changed",
                 "create"=>"Created", "replace"=>"Rebuilt", "delete"=>"Deleted", "pose"=>"Transformed",
@@ -456,6 +484,7 @@ namespace WorldCreation
             agentEditing=false;
             FinishEnvironment(commit);
             FinishMaterials(commit);
+            FinishLife(commit);
             foreach(var pair in pendingBuilds)
             {
                 var b=pair.Value;

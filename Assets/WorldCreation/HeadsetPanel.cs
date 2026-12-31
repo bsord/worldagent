@@ -29,6 +29,51 @@ namespace WorldCreation
         readonly Image[] levels=new Image[5];
         static readonly Color32 Sea=new(125,246,215,255), Gold=new(255,204,125,255);
         bool HeadsetAgent=>immersive && agentMode && builder.Landscape;
+        // Right trigger marks what the controller points at. A thin beam shows while the trigger is touched.
+        LineRenderer beam;
+        bool triggerWas;
+        void PointWithController(LakeOverlook world,InputDevice right)
+        {
+            bool tracked=false,pull=false;
+            float squeeze=0;
+            Vector3 position=default;
+            Quaternion rotation=default;
+            bool ready=focused && right.TryGetFeatureValue(CommonUsages.isTracked,out tracked) && tracked &&
+                right.TryGetFeatureValue(CommonUsages.devicePosition,out position) &&
+                right.TryGetFeatureValue(CommonUsages.deviceRotation,out rotation) &&
+                right.TryGetFeatureValue(CommonUsages.trigger,out squeeze) && !world.Busy && history<0;
+            right.TryGetFeatureValue(CommonUsages.triggerButton,out pull);
+            bool show=ready && squeeze>.02f;
+            if(show && !beam)
+            {
+                beam=new GameObject("Pointing beam").AddComponent<LineRenderer>();
+                beam.material=new Material(Resources.Load<Shader>("WorldPick"));
+                beam.material.color=new Color(.3f,1f,.85f,.8f);
+                beam.positionCount=2;
+                beam.startWidth=.006f;
+                beam.endWidth=.002f;
+                beam.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            if(beam) beam.enabled=show;
+            if(show)
+            {
+                var rig=builder.View.transform.parent;
+                var origin=rig?rig.TransformPoint(position):position;
+                var forward=(rig?rig.rotation*rotation:rotation)*Vector3.forward;
+                beam.SetPosition(0,origin);
+                beam.SetPosition(1,origin+forward*60);
+                if(pull && !triggerWas)
+                {
+                    bool marked=world.Point(new Ray(origin,forward))!=null;
+                    right.SendHapticImpulse(0,marked?.5f:.15f,.04f);
+                }
+            }
+            triggerWas=pull;
+        }
+        // The desktop editor shows the same pill as the headset. Typing stands in for holding B.
+        bool pillTyping,deskEditing;
+        string pillDraft="";
+        string Keys(string headset,string desktop)=>immersive?headset:desktop;
         string result,finalCaption="";
         float captionAt;
         int history=-1;
@@ -142,6 +187,7 @@ namespace WorldCreation
             var world=builder.Landscape;
             BrowseHistory(world);
             var right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
+            PointWithController(world,right);
             bool held=false, cancel=false;
             bool connected=focused && Application.isFocused && XRSettings.isDeviceActive &&
                 right.TryGetFeatureValue(CommonUsages.isTracked,out bool tracked) && tracked &&
@@ -224,8 +270,8 @@ namespace WorldCreation
             if(listening || Waiting)preview=PushToTalk.Caption(dictation.Caption,-1);
 #endif
             string title="";
-            string main="Hold B to speak";
-            string sub=Hint;
+            string main=Keys("Hold B to speak","Press Enter to type");
+            string sub=Keys(Hint,"Describe a change, then press Enter");
             bool browsing=history>=0 && history<world.Conversation.Count;
             question.gameObject.SetActive(browsing);
             if(browsing)
@@ -239,7 +285,7 @@ namespace WorldCreation
                 int action=pageIndex-pages;
                 title=action<0?"Agent   ·   "+turn.Outcome:"Action "+(action+1)+" of "+turn.Labels.Length;
                 main=action<0?PushToTalk.Caption(turn.Answer,pageIndex*3):turn.Labels[action];
-                sub=history+1<world.Conversation.Count?"X for older   ·   Y to close":"Y to close";
+                sub=history+1<world.Conversation.Count?Keys("X for older   ·   Y to close","Tab for older   ·   Esc to close"):Keys("Y to close","Esc to close");
             }
             else if(world.LoadingSound)
             {
@@ -247,19 +293,25 @@ namespace WorldCreation
                 sub="Look around as it takes shape";
             }
             else if(world.Count==0) { main="World unavailable";sub="Try reopening the app"; }
+            else if(pillTyping)
+            {
+                title="Your request";
+                main=PushToTalk.Caption(pillDraft+(time%1<.5f?"_":" "),-1);
+                sub="Enter to send   ·   Esc to cancel";
+            }
             else if(world.Reviewing && (world.PartialPreview || !world.CanKeep))
             {
                 title="Some changes couldn’t finish";
                 main=world.CanKeep?"Keep what’s ready?":"Couldn’t finish this edit";
-                sub=world.CanKeep?"B to keep   ·   Hold A to undo":"Hold A to dismiss";
+                sub=world.CanKeep?Keys("B to keep   ·   Hold A to undo","Enter to keep   ·   Esc to undo"):Keys("Hold A to dismiss","Esc to dismiss");
             }
-            else if(talk.Editing && world.AgentEditing)
+            else if((talk.Editing || deskEditing) && world.AgentEditing)
             {
                 title=world.WaitingForImages?"Creating artwork":world.LatestAction.Length>0?"Preview   ·   "+world.LatestAction:"Thinking";
                 main=finalCaption.Length>0?PushToTalk.Caption(finalCaption,age):"Working on your request";
-                sub="Hold A to cancel";
+                sub=Keys("Hold A to cancel","Esc to cancel");
             }
-            else if(listening || Waiting)
+            else if(immersive && (listening || Waiting))
             {
                 title=Waiting?"Finishing up":SpeechStatus=="Starting microphone"?"Getting ready":
                     SpeechStatus=="Release B to apply"?"Heard you":"Listening";
@@ -268,7 +320,7 @@ namespace WorldCreation
                 sub=Waiting?"A to cancel":"Release to apply   ·   A to cancel";
                 if(listening && time-began>=8) sub=Mathf.CeilToInt(Mathf.Max(0,12-time+began))+" s left   ·   Release to apply";
             }
-            else if(agent.AwaitingMic)
+            else if(immersive && agent.AwaitingMic)
             {
                 main=agent.Status;
                 sub="Hold B to confirm mic and speak    /    A Cancel";
@@ -281,9 +333,16 @@ namespace WorldCreation
                 bool response=world.Conversation.Count>0 && result==world.LatestAnswer;
                 title=response?"Agent":"";
                 main=response?PushToTalk.Caption(result,time-until+Mathf.Max(6,3*Mathf.Ceil(result.Length/66f))):result;
-                sub="Hold B to reply"+(world.Conversation.Count>0?"   ·   X for history":"");
+                sub=Keys("Hold B to reply","Enter to reply")+(world.Conversation.Count>0?Keys("   ·   X for history","   ·   Tab for history"):"");
             }
-            else if(world.Conversation.Count>0) sub=Hint+"   ·   X for history";
+            else if(world.Conversation.Count>0) sub=Keys(Hint+"   ·   X for history","Describe a change, then press Enter   ·   Tab for history");
+            if(world.Pointing.Count>0 && !world.Busy && !browsing)
+            {
+                title=PushToTalk.Caption("Pointing at "+world.PointingLabel,0);
+                if(!pillTyping && !listening && !Waiting) sub=Keys("Hold B and say what to do with it   ·   Trigger again to unmark","Enter to say what to do with it   ·   Esc to clear");
+            }
+            else if(!world.Busy && !browsing && !pillTyping && !listening && !Waiting && !world.Reviewing && world.Count>0 && !world.LoadingSound && world.Conversation.Count==0)
+                sub=Keys(Hint+"   ·   Trigger to point at things","Click things to point at them   ·   Enter to type");
             if(talk.Confirming){main=world.Reviewing?"Undo changes?":"Cancel this change?";sub="Keep holding A to confirm";}
             feedback.rectTransform.anchoredPosition=new Vector2(44,title==""?14:2);
             feedback.rectTransform.sizeDelta=new Vector2(494,title==""?69:60);
@@ -295,7 +354,7 @@ namespace WorldCreation
             for(int i=0;i<5;i++)
             {
                 float h=46-16*Mathf.Abs(i-2);
-                if(listening || working) h=11+(.55f+.45f*Mathf.Sin(time*(listening?9:4)+i*1.35f))*h;
+                if(listening || working || pillTyping) h=11+(.55f+.45f*Mathf.Sin(time*(listening?9:4)+i*1.35f))*h;
                 levels[i].color=ink;
                 levels[i].rectTransform.sizeDelta=new Vector2(6,h);
             }
