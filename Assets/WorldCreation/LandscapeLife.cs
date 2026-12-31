@@ -379,10 +379,10 @@ namespace WorldCreation
 #if UNITY_EDITOR_WIN
         // Development entry points for the editor command bridge. Same request path as the panels.
         public bool AskFromEditor(string prompt)=>StartActions(prompt,new QuestOpenAI(new WindowsKeySlot(),agent:true),true);
-        public string PointFromEditor(float u,float v)
+        public string PointFromEditor(float u,float v,bool whole=false)
         {
             var eye=Camera.allCameras.Where(c=>c.enabled && c.targetTexture==null).OrderByDescending(c=>c.depth).FirstOrDefault();
-            return eye?(Point(eye.ViewportPointToRay(new Vector3(u,v,0)))??"miss")+" / pointing "+PointingLabel+" / "+PointingInfo():"no camera";
+            return eye?(Point(eye.ViewportPointToRay(new Vector3(u,v,0)),whole:whole)??"miss")+" / pointing "+PointingLabel+" / "+PointingInfo():"no camera";
         }
         public string SketchFromEditor(float[] uv)
         {
@@ -394,6 +394,7 @@ namespace WorldCreation
             EndStroke();
             return SketchCount+" strokes";
         }
+        public string LibraryReport=>ShelfInfo();
         public string EditorReport=>$"revision {Revision} items {Count} life {LifeCount} busy {Busy} reviewing {Reviewing} partial {PartialPreview} canKeep {CanKeep} / {Status} / answer: {LatestAnswer} / first {FirstActionSeconds:F1}s total {RequestSeconds:F1}s / {string.Join(", ",lifeSpecs.Values.Select(s=>s.Key+" ("+s.Brief+")"))}";
 #endif
 

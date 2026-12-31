@@ -108,6 +108,7 @@ static class AgentBridge
             case "keep":
             case "cancel":
             case "report":
+            case "library":
             case "sketch":
             case "point":
                 var world = UnityEngine.Object.FindAnyObjectByType<WorldCreation.LakeOverlook>();
@@ -121,10 +122,11 @@ static class AgentBridge
                 if (verb == "point")
                 {
                     var uv = argument.Split(' ');
-                    return world.PointFromEditor(float.Parse(uv[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(uv[1], System.Globalization.CultureInfo.InvariantCulture));
+                    return world.PointFromEditor(float.Parse(uv[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(uv[1], System.Globalization.CultureInfo.InvariantCulture), uv.Length > 2);
                 }
                 if (verb == "sketch")
                     return world.SketchFromEditor(Array.ConvertAll(argument.Split(' '), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)));
+                if (verb == "library") return world.LibraryReport;
                 if (verb == "keep") world.KeepActions();
                 if (verb == "cancel") world.Cancel();
                 return world.EditorReport;

@@ -81,6 +81,7 @@ namespace WorldCreation
             snapshot.Append(LifeInfo());
             snapshot.Append(PointingInfo());
             snapshot.Append(SketchInfo());
+            snapshot.Append(ShelfInfo());
             string input;
             try { input=Conversation.Context(current.items.Keys)+WorldActions.Input(prompt,snapshot.ToString()); }
             catch(FormatException e) { notice=e.Message; noticeUntil=Time.realtimeSinceStartupAsDouble+6;return false; }
@@ -102,7 +103,7 @@ namespace WorldCreation
         bool StartSteps(IEnumerable<string> lines,Dictionary<string,string> catalog,bool offline,bool preserveValidParts=false)
         {
             confirmedReply=null;
-            decoder=new WorldActions(current.items.Keys,catalog){OnSkipped=SkipAction,PreserveValidParts=preserveValidParts};
+            decoder=new WorldActions(current.items.Keys,catalog){OnSkipped=SkipAction,PreserveValidParts=preserveValidParts,Shelf=new HashSet<string>(shelf.Keys)};
 #if UNITY_EDITOR_WIN
             if(CaptureLine!=null)lines=Capture(lines);
 #endif
@@ -258,6 +259,7 @@ namespace WorldCreation
                 PreviewLife(s.Life);
                 summary=s.Op+" "+id+(s.Op=="animate"?"":" "+s.Life.Slot)+(s.Life.Remove?" off":" / "+s.Life.Brief);
             }
+            else if(s.Shelf!=null) summary=PreviewShelf(s);
             else if(s.Op=="floor" || s.Op=="sky" || s.Op=="lighting")
             {
                 EnvironmentPreview(s);
@@ -376,6 +378,14 @@ namespace WorldCreation
             if(s.Op=="sky")label="sky";
             if(s.Op=="lighting")label="lighting";
             if(id=="@world")label="the world";
+            if(s.Shelf!=null)
+            {
+                string thing=s.Op=="save"?s.Shelf.Name:shelf.TryGetValue(s.Shelf.Key,out var entry)?entry.Name:s.Shelf.Key;
+                descriptions.Add(s.Op=="save"?"Saved "+thing+" to your library":s.Op=="place"?"Placed "+thing+" from your library":"Removed "+thing+" from your library");
+                Status="Preview / "+summary;
+                Debug.Log("[Scene agent] "+Status);
+                return;
+            }
             if(s.Life!=null)
             {
                 if(s.Op=="walk")
@@ -493,6 +503,7 @@ namespace WorldCreation
             FinishEnvironment(commit);
             FinishMaterials(commit);
             FinishLife(commit);
+            if(!commit) FinishShelf(false);
             if(sketchSent) ClearSketch();
             foreach(var pair in pendingBuilds)
             {
@@ -511,6 +522,7 @@ namespace WorldCreation
                 foreach(var mesh in oldGeometry.Values) { current.meshes.Remove(mesh);Destroy(mesh); }
                 oldGeometry.Clear(); undo.Clear(); oldPaint.Clear();
                 CommitDeletes();
+                FinishShelf(true);
                 Revision++;
                 RefreshLighting();
                 reason+=" "+string.Join(", ",actionSummary);

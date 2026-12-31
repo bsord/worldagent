@@ -32,6 +32,7 @@ namespace WorldCreation
         // Right trigger marks what the controller points at. A thin beam shows while the trigger is touched.
         LineRenderer beam;
         bool triggerWas,stickWas;
+        float lastPull=-1;
         void PointWithController(LakeOverlook world,InputDevice right)
         {
             bool tracked=false,pull=false,grip=false,stick=false;
@@ -70,7 +71,10 @@ namespace WorldCreation
                 if(grip) world.SketchTo(new Ray(origin,forward));
                 else if(pull && !triggerWas)
                 {
-                    bool marked=world.Point(new Ray(origin,forward))!=null;
+                    // A quick second pull marks the whole thing instead of one part.
+                    bool twice=Time.unscaledTime-lastPull<.45f;
+                    lastPull=twice?-1:Time.unscaledTime;
+                    bool marked=world.Point(new Ray(origin,forward),whole:twice)!=null;
                     right.SendHapticImpulse(0,marked?.5f:.15f,.04f);
                 }
             }
@@ -352,7 +356,7 @@ namespace WorldCreation
                 if(!pillTyping && !listening && !Waiting) sub=Keys("Hold B and say what it should become   ·   Stick click changes ink","Enter to say what it should become   ·   1-9 ink   ·   Esc to clear");
             }
             else if(!world.Busy && !browsing && !pillTyping && !listening && !Waiting && !world.Reviewing && world.Count>0 && !world.LoadingSound && world.Conversation.Count==0)
-                sub=Keys(Hint+"   ·   Trigger points   ·   Grip sketches","Click to point   ·   Shift+drag to sketch   ·   Enter to type");
+                sub=Keys(Hint+"   ·   Trigger points   ·   Grip sketches","Click to point, double click for the whole thing   ·   Shift+drag to sketch");
             if(talk.Confirming){main=world.Reviewing?"Undo changes?":"Cancel this change?";sub="Keep holding A to confirm";}
             feedback.rectTransform.anchoredPosition=new Vector2(44,title==""?14:2);
             feedback.rectTransform.sizeDelta=new Vector2(494,title==""?69:60);

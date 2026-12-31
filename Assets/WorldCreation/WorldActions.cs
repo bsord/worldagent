@@ -92,10 +92,13 @@ namespace WorldCreation
             public PanoramaArt Sky;
             public string[] Targets;
             public LifeSpec Life;
+            public ShelfOp Shelf;
         }
         readonly HashSet<string> known,seen=new();
         readonly Dictionary<string,string> surfaces;
         readonly HashSet<string> used=new();
+        // Keys of saved library things. Null skips the check (offline probes).
+        internal HashSet<string> Shelf;
         WorldBuild assembling;
         string active;
         internal string OpenAssembly=>assembling==null ? null : active;
@@ -236,7 +239,7 @@ namespace WorldCreation
                     continue;
                 }
                 seen.Add(step.Key);
-                if(step.Op=="create") used.Add(step.Id);
+                if(step.Op=="create" || step.Op=="place") used.Add(step.Id);
                 if(assembling!=null) header=step;
                 yield return step;
             }
@@ -245,8 +248,57 @@ namespace WorldCreation
 
         Step Decode(Map m)
         {
-            string op=new[]{"animate","emit","glow","sound","walk","floor","lighting","sky","image","ground","water","delete","move","turn","pose","paint","profile","brush","finish","create","replace"}.FirstOrDefault(m.ContainsKey);
+            string op=new[]{"save","place","forget","animate","emit","glow","sound","walk","floor","lighting","sky","image","ground","water","delete","move","turn","pose","paint","profile","brush","finish","create","replace"}.FirstOrDefault(m.ContainsKey);
             Check(op!=null,"Unsupported world action");
+            if(op=="save" || op=="place" || op=="forget")
+            {
+                bool Slug(string k)=>k.Length>=2 && k.Length<=28 && char.IsLetter(k[0]) && k.All(c=>"abcdefghijklmnopqrstuvwxyz0123456789_".Contains(c));
+                var shelf=new ShelfOp();
+                var step=new Step{Op=op,Shelf=shelf};
+                if(op=="save")
+                {
+                    Check(m.Keys.All(k=>k=="save"||k=="as"||k=="name"||k=="tags"||k=="about"||k=="with"),"Save schema");
+                    step.Id=S(m,"save");
+                    shelf.Key=S(m,"as");
+                    Check(Slug(shelf.Key),"Library key");
+                    shelf.Name=S(m,"name").Trim();
+                    Check(shelf.Name.Length>=2 && shelf.Name.Length<=60 && !shelf.Name.Any(char.IsControl),"Library name");
+                    Check(m.TryGetValue("tags",out var tags) && tags is Row list && list.Count>=1 && list.Count<=12 && list.All(t=>t is string),"Library tags");
+                    shelf.Tags=((Row)m["tags"]).Select(t=>new string(((string)t).Trim().ToLowerInvariant().Where(c=>char.IsLetterOrDigit(c)||c==' '||c=='-').Take(24).ToArray())).Where(t=>t!="").Distinct().ToArray();
+                    Check(shelf.Tags.Length>=1,"Library tags");
+                    if(m.ContainsKey("about")) shelf.About=new string(S(m,"about").Where(c=>!char.IsControl(c)).Take(200).ToArray());
+                    if(m.TryGetValue("with",out var extra))
+                    {
+                        Check(extra is Row more && more.Count<=24 && more.All(x=>x is string),"Save with");
+                        shelf.With=((Row)extra).Cast<string>().Where(x=>x!=step.Id).Distinct().ToArray();
+                    }
+                    foreach(string id in new[]{step.Id}.Concat(shelf.With))
+                        Check((known.Contains(id) || used.Contains(id)) && !deleted.Contains(id),"Unknown entity ID / save #"+operations);
+                    step.Name=shelf.Name;
+                }
+                else if(op=="place")
+                {
+                    Check(m.Keys.All(k=>k=="place"||k=="id"||k=="at"||k=="turn"||k=="scale"||k=="name"),"Place schema");
+                    shelf.Key=S(m,"place");
+                    Check(Shelf==null || Shelf.Contains(shelf.Key),"No such library key");
+                    step.Id=S(m,"id");
+                    CheckNewId(step.Id);
+                    step.Values=XYZ(m,"at");
+                    if(m.ContainsKey("turn")) shelf.Turn=Number(m,"turn",int.MinValue,int.MaxValue)%360;
+                    if(m.ContainsKey("scale")) shelf.Scale=Math.Max(10,Math.Min(1000,Number(m,"scale",1,int.MaxValue)));
+                    if(m.ContainsKey("name")) step.Name=WorldBuild.Label(m);
+                }
+                else
+                {
+                    Check(m.Count==1,"Forget schema");
+                    shelf.Key=S(m,"forget");
+                    Check(Shelf==null || Shelf.Contains(shelf.Key),"No such library key");
+                    step.Id="@library";
+                }
+                step.Key="shelf/"+op+"/"+(op=="place"?step.Id:shelf.Key);
+                Check(!seen.Contains(step.Key),"Conflicting actions");
+                return step;
+            }
             if(op=="animate" || op=="emit" || op=="glow" || op=="sound" || op=="walk")
             {
                 var life=LifeSpec.Read(op,m);

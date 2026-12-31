@@ -9,6 +9,8 @@ namespace WorldCreation
     public sealed partial class CreationPanel
     {
         RectTransform pill;
+        float lastClick=-1;
+        Vector2 lastSpot;
 
         void BuildDesktopPill(Transform canvas)
         {
@@ -53,7 +55,15 @@ namespace WorldCreation
                 var eye=inspection && inspection.enabled ? inspection : builder.View;
                 bool shift=k!=null && k.shiftKey.isPressed;
                 if(eye && mouse.leftButton.isPressed && (shift || world.Sketching)) world.SketchTo(eye.ScreenPointToRay(mouse.position.ReadValue()));
-                else if(eye && mouse.leftButton.wasPressedThisFrame) world.Point(eye.ScreenPointToRay(mouse.position.ReadValue()));
+                else if(eye && mouse.leftButton.wasPressedThisFrame)
+                {
+                    // A double click marks the whole thing (top entity with all its children) instead of one part.
+                    var spot=mouse.position.ReadValue();
+                    bool twice=Time.unscaledTime-lastClick<.35f && (spot-lastSpot).sqrMagnitude<100;
+                    lastClick=twice?-1:Time.unscaledTime;
+                    lastSpot=spot;
+                    world.Point(eye.ScreenPointToRay(spot),whole:twice);
+                }
                 if(!mouse.leftButton.isPressed) world.EndStroke();
                 if(k!=null && !pillTyping)
                 {

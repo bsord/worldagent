@@ -9,6 +9,13 @@ namespace WorldCreation
 {
     // Validated description of one living attachment: looping motion, a particle emitter,
     // a point light or a synthesized sound. Owner + kind + slot identify it across requests.
+    internal sealed class ShelfOp
+    {
+        public string Key,Name="",About="";
+        public string[] Tags=new string[0],With=new string[0];
+        public int Turn,Scale=100;
+    }
+
     internal sealed class LifeSpec
     {
         internal sealed class Move { public string Kind; public int Axis; public int[] V; }
@@ -27,6 +34,35 @@ namespace WorldCreation
         public int[] Every;
         public List<Layer> Layers;
         public string Key=>Owner+"/"+Kind+"/"+Slot;
+
+        // Binary form used by the library. Owner is supplied again when a saved thing is placed.
+        static void Put(System.IO.BinaryWriter w,int[] v) { w.Write(v?.Length??-1); if(v!=null) foreach(int x in v) w.Write(x); }
+        static int[] Ints(System.IO.BinaryReader r) { int n=r.ReadInt32(); if(n<0) return null; var v=new int[n]; for(int i=0;i<n;i++) v[i]=r.ReadInt32(); return v; }
+        internal void Pack(System.IO.BinaryWriter w)
+        {
+            w.Write(Kind);w.Write(Slot);Put(w,At);
+            w.Write(Moves?.Count??-1);
+            if(Moves!=null) foreach(var m in Moves) { w.Write(m.Kind);w.Write(m.Axis);Put(w,m.V); }
+            w.Write(Rate);w.Write(Spread);w.Write(Gravity);w.Write(Area);
+            Put(w,Life);Put(w,Speed);Put(w,Dir);Put(w,Size);Put(w,Alpha);
+            w.Write(Colors[0]);w.Write(Colors[1]);w.Write(Glow);w.Write(Rgb);
+            w.Write(Range);w.Write(Lumens);w.Write(Flicker);w.Write(Volume);w.Write(Seconds);Put(w,Every);
+            w.Write(Layers?.Count??-1);
+            if(Layers!=null) foreach(var l in Layers) { w.Write(l.Kind);w.Write(l.Low);w.Write(l.High);w.Write(l.Level);w.Write(l.Attack);w.Write(l.Decay);w.Write(l.PerMinute);w.Write(l.Jitter); }
+        }
+        internal static LifeSpec Unpack(System.IO.BinaryReader r)
+        {
+            var s=new LifeSpec {Kind=r.ReadString(),Slot=r.ReadString(),At=Ints(r)};
+            int moves=r.ReadInt32();
+            if(moves>=0) { s.Moves=new List<Move>(); for(int i=0;i<moves;i++) s.Moves.Add(new Move {Kind=r.ReadString(),Axis=r.ReadInt32(),V=Ints(r)}); }
+            s.Rate=r.ReadInt32();s.Spread=r.ReadInt32();s.Gravity=r.ReadInt32();s.Area=r.ReadInt32();
+            s.Life=Ints(r);s.Speed=Ints(r);s.Dir=Ints(r);s.Size=Ints(r);s.Alpha=Ints(r);
+            s.Colors=new[]{r.ReadString(),r.ReadString()};s.Glow=r.ReadBoolean();s.Rgb=r.ReadString();
+            s.Range=r.ReadInt32();s.Lumens=r.ReadInt32();s.Flicker=r.ReadInt32();s.Volume=r.ReadInt32();s.Seconds=r.ReadInt32();s.Every=Ints(r);
+            int layers=r.ReadInt32();
+            if(layers>=0) { s.Layers=new List<Layer>(); for(int i=0;i<layers;i++) s.Layers.Add(new Layer {Kind=r.ReadString(),Low=r.ReadInt32(),High=r.ReadInt32(),Level=r.ReadInt32(),Attack=r.ReadInt32(),Decay=r.ReadInt32(),PerMinute=r.ReadInt32(),Jitter=r.ReadInt32()}); }
+            return s;
+        }
         public string Brief=>Kind switch {
             "animate"=>string.Join("+",Moves.Select(m=>m.Kind)),
             "emit"=>Rate+" per second"+(Glow?" glowing":""),
@@ -42,6 +78,10 @@ namespace WorldCreation
             "{\"glow\":\"ID\",\"slot\":\"flame\",\"at\":[x,y,z],\"rgb\":\"FFB060\",\"range\":4000,\"lumens\":800,\"flicker\":40} point light, flicker 0..100 for candles, fires, torches. lumens 0 removes. "+
             "{\"sound\":\"ID\",\"slot\":\"crackle\",\"at\":[x,y,z],\"volume\":60,\"range\":12000,\"seconds\":6,\"layers\":[[\"noise\",lowHz,highHz,level,attackMs,decayMs,perMinute,jitter],[\"tone\",startHz,endHz,level,attackMs,decayMs,perMinute,jitter]]} synthesizes a looping positional sound audible within range mm. Owner @world is heard everywhere. volume 1..100, {\"sound\":\"ID\",\"slot\":\"crackle\",\"volume\":0} removes. seconds 1..12 loop length, 1-6 layers mixed. Layer kinds: noise (band between two frequencies), tone (sine), buzz (sawtooth), hollow (triangle). Pitched kinds glide from start to end Hz, 20..10000. level 1..100. perMinute 0 is continuous, attack and decay then form a slow swell cycle (surf 2500,3500, steady 0,0). perMinute above 0 gives that many separate events per minute, each shaped by attack and decay (crackle 1,40 at 600, chirp 20,120 at 90, bell 5,2500 at 6). jitter 0..100 randomizes timing, pitch and loudness. Optional \"every\":[minMs,maxMs] plays the clip once at random intervals instead of looping, for calls, bells, horns. Layer several bands and events for believable surf, wind, rain, fire, birds, insects, bells, engines, hums and creaks. "+
             "{\"walk\":\"ID\",\"on\":true} makes the upward surfaces of an entity walkable: the user can teleport onto it and stand there. Use for paths, bridges, piers, decks, floors, stairs, beaches, plazas, flat rooftops and terrain the user should explore, and whenever asked where they can walk or go. on false removes. Up to 24. "+
+            "LIBRARY: the user's saved reusable things are listed under Library in the snapshot and persist between sessions. "+
+            "{\"save\":\"ID\",\"as\":\"key\",\"name\":\"Descriptive Name\",\"tags\":[\"tag\"],\"about\":\"one sentence\",\"with\":[\"otherID\"]} saves an entity with all its child entities, finishes and attachments, when the user asks to save, keep, store or remember something for later. YOU choose key (unique 2-28 lowercase snake_case, reuse a key only to overwrite on request), a clear specific name, and 3-8 lowercase search tags covering kind, style, material, color and use. with is optional, for separate entities that belong to the same thing. "+
+            "{\"place\":\"key\",\"id\":\"new_unique_id\",\"at\":[x,y,z],\"turn\":degrees,\"scale\":percent} adds a copy of a saved thing with its anchor at world mm; turn and scale are optional (scale 10..1000, default 100). Match what the user asks for against library names and tags, and place the saved thing instead of rebuilding it. Child entities get IDs derived from the new id. "+
+            "{\"forget\":\"key\"} removes a saved thing, only when asked. Answer questions about the library from the snapshot. "+
             "When you create or rebuild something that naturally moves, glows, smokes, splashes or makes noise, add fitting animate, emit, glow and sound attachments in the same response. When asked to bring the scene to life, attach them to existing entities. ";
 
         static void Check(bool ok,string message) { if(!ok) throw new FormatException(message); }

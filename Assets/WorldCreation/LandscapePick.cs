@@ -13,6 +13,8 @@ namespace WorldCreation
         internal sealed class Pointed
         {
             public string Id,Part,Label;
+            public bool Whole;
+            public List<string> Members;
             public Vector3 At;
         }
         internal const int PointLimit=6;
@@ -23,7 +25,8 @@ namespace WorldCreation
         internal string PointingLabel=>string.Join(", ",Pointing.Select(p=>p.Label));
 
         // Marks what the ray touches, or unmarks it when it was already marked. Returns the label, or null for a miss.
-        internal string Point(Ray ray,float reach=600)
+        // whole marks the complete thing: the top entity of the touched one together with every child entity.
+        internal string Point(Ray ray,float reach=600,bool whole=false)
         {
             if(current==null || Busy) return null;
             Reach(ray,out float best,out string id,out int slot,out MeshRenderer hit,reach);
@@ -51,6 +54,23 @@ namespace WorldCreation
                 best=Vector3.Dot(box.center-ray.origin,ray.direction);
             }
             if(id==null) return null;
+            if(whole)
+            {
+                var ids=current.items.ToDictionary(p=>p.Value,p=>p.Key);
+                var top=current.items[id];
+                while(top.parent && ids.ContainsKey(top.parent)) top=top.parent;
+                var family=new List<Transform>();
+                Family(top,ids,family);
+                string topId=ids[top];
+                var members=family.Select(t=>ids[t]).ToList();
+                bool had=Pointing.Any(p=>p.Whole && p.Id==topId);
+                Pointing.RemoveAll(p=>members.Contains(p.Id));
+                string title=current.names.TryGetValue(topId,out var known)?known:topId.Replace('_',' ');
+                if(had) return title;
+                if(Pointing.Count==PointLimit) Pointing.RemoveAt(0);
+                Pointing.Add(new Pointed {Id=topId,Whole=true,Members=members,Label="all of "+title,At=ray.GetPoint(best)});
+                return title;
+            }
             string part=regions.Where(r=>r.Value.renderer==hit && r.Value.index==slot).Select(r=>r.Key).FirstOrDefault();
             var same=Pointing.FindIndex(p=>p.Id==id && p.Part==part);
             if(same>=0)
@@ -128,7 +148,7 @@ namespace WorldCreation
             if(Pointing.Count==0) return "";
             var text=new StringBuilder("The user is POINTING at these right now, in order. Words like this, that, it, these, here and there in the request mean them. touched is the exact world mm spot, use it for here/there placement:\n");
             foreach(var p in Pointing)
-                text.AppendLine($"{p.Id}{(p.Part==null?"":" part "+p.Part)} / {p.Label} / touched {XYZ(p.At)}");
+                text.AppendLine($"{p.Id}{(p.Part==null?"":" part "+p.Part)}{(p.Whole?" WHOLE THING"+(p.Members.Count>1?" including its child entities "+string.Join(",",p.Members.Skip(1)):""):"")} / {p.Label} / touched {XYZ(p.At)}");
             return text.ToString();
         }
 
@@ -142,9 +162,22 @@ namespace WorldCreation
             }
             float pulse=.3f+.14f*Mathf.Sin(Time.unscaledTime*5);
             pickLook.color=new Color(.3f,1f,.85f,Busy?.12f:pulse);
+            foreach(var p in Pointing.Where(p=>p.Whole))
+                foreach(string member in p.Members)
+                    if(current.items.TryGetValue(member,out var piece) && piece && piece.GetComponent<MeshRenderer>().enabled)
+                    {
+                        var shape=piece.GetComponent<MeshFilter>().sharedMesh;
+                        for(int s=0;s<shape.subMeshCount;s++) Graphics.DrawMesh(shape,piece.localToWorldMatrix,pickLook,0,null,s);
+                    }
             foreach(var p in Pointing)
             {
                 if(!current.items.TryGetValue(p.Id,out var t) || !t) continue;
+                if(p.Whole)
+                {
+                    float dot=Mathf.Clamp(Vector3.Distance(p.At,Camera.main?Camera.main.transform.position:p.At)*.012f,.03f,1.5f);
+                    Graphics.DrawMesh(pickDot,Matrix4x4.TRS(p.At,Quaternion.identity,Vector3.one*dot),pickLook,0);
+                    continue;
+                }
                 var mesh=t.GetComponent<MeshFilter>().sharedMesh;
                 int only=p.Part!=null && regions.TryGetValue(p.Part,out var region) ? region.index : -1;
                 // Very large surfaces such as terrain or water are marked by the touched spot alone.
