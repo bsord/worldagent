@@ -1,0 +1,5 @@
+{
+  "name": "WorldCreation.PlayTests",
+  "references": ["WorldCreation", "Unity.XR.Interaction.Toolkit", "Unity.XR.CoreUtils", "Unity.InputSystem"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

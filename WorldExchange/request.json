@@ -1,0 +1,25 @@
+{
+    "requestId": "3f3075710cd14ba89cb89cb948a27cf7",
+    "prompt": "Create a low-poly mountain behind the vessel.",
+    "focus": "fluted",
+    "revision": 3,
+    "objects": [
+        {
+            "id": "fluted",
+            "color": "1CC7BD",
+            "pose": [
+                0.0,
+                -0.014999999664723874,
+                1.2200000286102296,
+                0.0,
+                0.0,
+                0.0,
+                1.100000023841858,
+                1.100000023841858,
+                1.100000023841858
+            ],
+            "vertices": 224,
+            "triangles": 416
+        }
+    ]
+}

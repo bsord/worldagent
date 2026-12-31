@@ -1,0 +1,43 @@
+{"image":"tile","prompt":"Photorealistic seamless architectural material scan of traditional Norwegian coastal lodge cladding, vertical narrow rough-sawn western red cedar boards weathered by decades of salt air, deeply smoked dark umber charcoal brown with restrained silvery grey grain, subtle natural differences between individual boards, fine longitudinal grain and occasional small tight knots, narrow recessed black shadow joints, authentic matte tar-oil treatment, understated premium Scandinavian craftsmanship. Orthographic straight-on square texture covering about 1.8 metres, 14 full-height boards continuing seamlessly vertically, seamless on all four edges, diffuse neutral illumination, uniform exposure, no perspective, no cast shadows, no hardware, no scenery, no lettering.","targets":["house.main_cedar","house.wing_cedar"]}
+{"replace":"house","name":"Skjerva Norwegian Fjord Lodge"}
+{"id":"stone_foundation","name":"Recessed granite foundation course","surface":"stone","tint":"615F59","look":[0,91,0],"box":[-2370,-170,-1750,2370,350,890]}
+{"id":"main_cedar","name":"Weathered cedar cathedral hall","surface":"wood","tint":"FFFFFF","look":[0,83,0],"extrude":[-1750,930,[[-2400,320],[650,320],[650,2460],[-875,4748],[-2400,2460]]]}
+{"id":"wing_cedar","name":"Recessed cedar sleeping wing","surface":"wood","tint":"FFFFFF","look":[0,83,0],"extrude":[-1750,570,[[650,320],[2400,320],[2400,2460],[1525,3773],[650,2460]]]}
+{"id":"main_soffit","name":"Main gable exposed oak soffit","surface":"wood","tint":"634B38","look":[0,78,0],"extrude":[-1750,1290,[[-2550,2235],[-875,4748],[650,2460],[650,2570],[-875,4858],[-2550,2345]]]}
+{"id":"main_slate","name":"Steep double pitch graphite slate","surface":"stone","tint":"343B40","look":[3,72,0],"extrude":[-1750,1340,[[-2550,2345],[-875,4858],[650,2570],[650,2650],[-875,4938],[-2550,2425]]]}
+{"id":"main_barge","name":"Deep main gable bargeboard","surface":"wood","tint":"302C28","look":[0,71,0],"extrude":[1290,1360,[[-2550,2235],[-875,4748],[650,2460],[650,2630],[-875,4918],[-2550,2405]]]}
+{"id":"wing_soffit","name":"Wing dovetailed oak soffit","surface":"wood","tint":"694F38","look":[0,78,0],"extrude":[-1750,950,[[650,2460],[1525,3773],[2550,2235],[2550,2345],[1525,3883],[650,2570]]]}
+{"id":"wing_slate","name":"Lower offset slate roof","surface":"stone","tint":"383E42","look":[3,74,0],"extrude":[-1750,1000,[[650,2570],[1525,3883],[2550,2345],[2550,2425],[1525,3963],[650,2650]]]}
+{"id":"wing_barge","name":"Recessed wing rake fascia","surface":"wood","tint":"342E29","look":[0,73,0],"extrude":[950,1020,[[650,2460],[1525,3773],[2550,2235],[2550,2405],[1525,3943],[650,2630]]]}
+{"id":"valley_flashing","name":"Folded zinc valley flashing","surface":"metal","tint":"454B4D","look":[65,48,0],"extrude":[-1750,1030,[[550,2800],[650,2650],[750,2800],[750,2820],[650,2670],[550,2820]]]}
+{"id":"main_ridge","name":"Main standing seam ridge cap","surface":"metal","tint":"414749","look":[67,45,0],"extrude":[-1750,1350,[[-955,4818],[-875,4938],[-795,4818],[-795,4853],[-875,4973],[-955,4853]]]}
+{"id":"wing_ridge","name":"Wing folded metal ridge cap","surface":"metal","tint":"444A4C","look":[67,45,0],"extrude":[-1750,1010,[[1445,3843],[1525,3963],[1605,3843],[1605,3878],[1525,3998],[1445,3878]]]}
+{"id":"cathedral_glass","name":"Warm cathedral picture glazing","surface":"plain","tint":"E6B980","look":[12,17,30],"extrude":[931,966,[[-2240,520],[490,520],[490,2380],[-875,4428],[-2240,2380]]]}
+{"id":"west_jamb","name":"West charcoal glazing jamb","surface":"metal","tint":"292C2B","look":[42,38,0],"box":[-2280,470,928,-2220,1010,2430]}
+{"id":"west_mullion","name":"West slender insulated mullion","surface":"metal","tint":"292C2B","look":[42,38,0],"box":[-1580,490,965,-1535,1015,3438]}
+{"id":"king_mullion","name":"Continuous central king mullion","surface":"metal","tint":"262A29","look":[42,38,0],"box":[-907,480,965,-843,1025,4480]}
+{"id":"east_mullion","name":"East slender insulated mullion","surface":"metal","tint":"292C2B","look":[42,38,0],"box":[-215,490,965,-170,1015,3438]}
+{"id":"east_jamb","name":"East charcoal glazing jamb","surface":"metal","tint":"292C2B","look":[42,38,0],"box":[470,470,928,530,1010,2430]}
+{"id":"window_sill","name":"Projecting oiled oak window sill","surface":"wood","tint":"765A40","look":[0,65,0],"roundBox":[-2300,445,923,550,530,1060,10,2]}
+{"id":"tie_beam","name":"Exposed pegged oak tie beam","surface":"wood","tint":"574432","look":[0,72,0],"box":[-2340,2310,957,590,2450,1080]}
+{"id":"return_glass","name":"Warm west corner return glazing","surface":"plain","tint":"DDB27D","look":[13,19,24],"box":[-2430,530,-1280,-2401,2260,800]}
+{"id":"return_mullion_a","name":"West return rear mullion","surface":"metal","tint":"292B29","look":[42,40,0],"box":[-2470,480,-635,-2425,2300,-590]}
+{"id":"return_mullion_b","name":"West return forward mullion","surface":"metal","tint":"292B29","look":[42,40,0],"box":[-2470,480,65,-2425,2300,110]}
+{"id":"wing_glass","name":"Recessed amber wing window","surface":"plain","tint":"DEB17B","look":[12,19,23],"box":[885,750,571,2150,2220,606]}
+{"id":"wing_mullion","name":"Wing window central meeting stile","surface":"metal","tint":"302F2C","look":[40,39,0],"box":[1490,700,600,1545,2260,660]}
+{"id":"terrace","name":"Raised thermowood waterside terrace","surface":"wood","tint":"876C50","look":[0,80,0],"box":[-2480,270,570,2480,430,1750]}
+{"id":"deck_fascia","name":"Mortised terrace perimeter beam","surface":"wood","tint":"4B3B30","look":[0,79,0],"box":[-2490,105,1605,2490,345,1745]}
+{"id":"rail_west","name":"West corner steel baluster","surface":"metal","tint":"353735","look":[55,44,0],"box":[-2445,420,1670,-2405,1370,1710]}
+{"id":"rail_west_mid","name":"West intermediate steel baluster","surface":"metal","tint":"353735","look":[55,44,0],"box":[-1230,420,1670,-1190,1370,1710]}
+{"id":"rail_center","name":"Central waterfront steel baluster","surface":"metal","tint":"353735","look":[55,44,0],"box":[-20,420,1670,20,1370,1710]}
+{"id":"rail_east_mid","name":"East intermediate steel baluster","surface":"metal","tint":"353735","look":[55,44,0],"box":[1190,420,1670,1230,1370,1710]}
+{"id":"rail_east","name":"East corner steel baluster","surface":"metal","tint":"353735","look":[55,44,0],"box":[2405,420,1670,2445,1370,1710]}
+{"id":"oak_handrail","name":"Continuous rounded oak handrail","surface":"wood","tint":"71563D","look":[0,65,0],"roundBox":[-2470,1340,1650,2470,1410,1730,12,3]}
+{"id":"rail_return","name":"West return baluster at lodge","surface":"metal","tint":"353735","look":[55,44,0],"box":[-2445,420,925,-2405,1370,965]}
+{"id":"handrail_return","name":"Mitred west handrail return","surface":"wood","tint":"71563D","look":[0,65,0],"roundBox":[-2465,1340,910,-2385,1410,1690,12,3]}
+{"id":"fireplace_stack","name":"Massive rough granite fireplace stack","surface":"stone","tint":"827D72","look":[0,92,0],"box":[-2140,-170,-1470,-1340,5080,-680]}
+{"id":"chimney_shoulder","name":"Projecting dressed granite crown","surface":"stone","tint":"69685F","look":[0,86,0],"roundBox":[-2200,5010,-1530,-1280,5160,-620,18,3]}
+{"id":"chimney_flue","name":"Blackened twin wall flue","surface":"metal","tint":"353637","look":[47,59,0],"box":[-2010,5160,-1340,-1470,5350,-810]}
+{"id":"chimney_cap","name":"Overhanging forged rain cap","surface":"metal","tint":"343738","look":[58,48,0],"roundBox":[-2130,5340,-1460,-1350,5410,-690,12,3]}
+{"end":true}
+{"commit":true}

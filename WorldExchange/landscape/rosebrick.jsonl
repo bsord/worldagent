@@ -1,0 +1,42 @@
+{"replace":"house","name":"Rosebrick Castle of the Gilded Lake"}
+{"id":"palace_keep","name":"Grand Rosebrick Palace Keep","surface":"brick","tint":"B95441","box":[-1740,0,-850,1740,2870,1130]}
+{"id":"keep_foundation","name":"Carved Limestone Foundation","surface":"stone","tint":"D2BFA2","box":[-1810,0,-920,1810,260,1200]}
+{"id":"royal_cornice","name":"Ivory Palace Roof Cornice","surface":"stone","tint":"E9D7B6","box":[-1820,2750,-930,1820,2940,1210]}
+{"id":"grand_hip_roof","name":"Midnight Blue Grand Hipped Roof","surface":"metal","tint":"283F58","mesh":{"v":[[-1880,2940,-990],[1880,2940,-990],[1880,2940,1270],[-1880,2940,1270],[-1220,3970,-150],[1220,3970,-150],[1220,3970,430],[-1220,3970,430]],"f":[[0,1,2],[0,2,3],[4,6,5],[4,7,6],[0,4,5],[0,5,1],[1,5,6],[1,6,2],[2,6,7],[2,7,3],[3,7,4],[3,4,0]]}}
+{"id":"gilded_roof_crest","name":"Gilded High Roof Crest","surface":"metal","tint":"D6A344","box":[-1240,3970,-170,1240,4060,450]}
+{"id":"entrance_pavilion","name":"Projecting Royal Entrance Pavilion","surface":"brick","tint":"CA624A","box":[-760,0,1100,760,3150,1660]}
+{"id":"west_tower","name":"Western Round Banquet Tower","surface":"brick","tint":"B34B3D","radial":[1660,0,1130,610,610,3250,12]}
+{"id":"east_tower","name":"Eastern Round Library Tower","surface":"brick","tint":"BE5340","radial":[-1660,0,1130,610,610,3250,12]}
+{"id":"west_plinth","name":"Western Tower Flared Stone Foot","surface":"stone","tint":"D4C2A5","radial":[1660,0,1130,700,640,340,12]}
+{"id":"east_plinth","name":"Eastern Tower Flared Stone Foot","surface":"stone","tint":"D4C2A5","radial":[-1660,0,1130,700,640,340,12]}
+{"id":"west_stringcourse","name":"Western Tower Limestone Waistband","surface":"stone","tint":"E4D2B1","radial":[1660,1440,1130,638,638,130,12]}
+{"id":"east_stringcourse","name":"Eastern Tower Limestone Waistband","surface":"stone","tint":"E4D2B1","radial":[-1660,1440,1130,638,638,130,12]}
+{"id":"west_capital","name":"Western Tower Flared Crown","surface":"stone","tint":"EBD9BA","radial":[1660,3050,1130,620,705,260,12]}
+{"id":"east_capital","name":"Eastern Tower Flared Crown","surface":"stone","tint":"EBD9BA","radial":[-1660,3050,1130,620,705,260,12]}
+{"id":"west_spire","name":"Western Sapphire Conical Spire","surface":"metal","tint":"243D5B","radial":[1660,3310,1130,735,45,1700,12]}
+{"id":"east_spire","name":"Eastern Sapphire Conical Spire","surface":"metal","tint":"243D5B","radial":[-1660,3310,1130,735,45,1700,12]}
+{"id":"west_finial","name":"Western Golden Spire Needle","surface":"metal","tint":"F2BF50","radial":[1660,4950,1130,92,0,420,8]}
+{"id":"east_finial","name":"Eastern Golden Spire Needle","surface":"metal","tint":"F2BF50","radial":[-1660,4950,1130,92,0,420,8]}
+{"id":"west_lancet_frame","name":"Western Carved Lancet Surround","surface":"stone","tint":"F0DCB8","extrude":[1690,1760,[[1440,1840],[1880,1840],[1880,2570],[1660,2810],[1440,2570]]]}
+{"id":"east_lancet_frame","name":"Eastern Carved Lancet Surround","surface":"stone","tint":"F0DCB8","extrude":[1690,1760,[[-1880,1840],[-1440,1840],[-1440,2570],[-1660,2810],[-1880,2570]]]}
+{"id":"west_lancet_glass","name":"Western Azure Lancet Glass","surface":"plain","tint":"315D78","extrude":[1755,1780,[[1510,1920],[1810,1920],[1810,2540],[1660,2710],[1510,2540]]]}
+{"id":"east_lancet_glass","name":"Eastern Azure Lancet Glass","surface":"plain","tint":"315D78","extrude":[1755,1780,[[-1810,1920],[-1510,1920],[-1510,2540],[-1660,2710],[-1810,2540]]]}
+{"id":"pavilion_pediment","name":"High Limestone Pavilion Pediment","surface":"stone","tint":"EBD6AF","extrude":[1050,1730,[[-850,3070],[850,3070],[0,4030]]]}
+{"id":"pediment_inlay","name":"Inset Crimson Brick Tympanum","surface":"brick","tint":"A94437","extrude":[1725,1760,[[-652,3150],[652,3150],[0,3885]]]}
+{"id":"heraldic_medallion","name":"Golden Octagonal Heraldic Medallion","surface":"metal","tint":"E9B64D","extrude":[1750,1800,[[-105,3290],[105,3290],[230,3415],[230,3625],[105,3750],[-105,3750],[-230,3625],[-230,3415]]]}
+{"id":"crest_jewel","name":"Royal Sapphire Crest Jewel","surface":"plain","tint":"276080","extrude":[1795,1820,[[0,3350],[125,3520],[0,3690],[-125,3520]]]}
+{"id":"portal_surround","name":"Grand Faceted Limestone Archway","surface":"stone","tint":"F1DEB9","extrude":[1630,1810,[[-540,0],[540,0],[540,1110],[465,1320],[270,1490],[0,1580],[-270,1490],[-465,1320],[-540,1110]]]}
+{"id":"great_oak_gate","name":"Arched Mahogany Carriage Gate","surface":"wood","tint":"643325","extrude":[1800,1840,[[-405,0],[405,0],[405,1080],[340,1250],[195,1370],[0,1430],[-195,1370],[-340,1250],[-405,1080]]]}
+{"id":"gate_center_rail","name":"Gilded Double Gate Center Rail","surface":"metal","tint":"D5A043","box":[-22,35,1835,22,1410,1860]}
+{"id":"gate_upper_strap","name":"Upper Ornamental Brass Gate Strap","surface":"metal","tint":"D8A74D","box":[-390,945,1838,390,1010,1865]}
+{"id":"gate_lower_strap","name":"Lower Ornamental Brass Gate Strap","surface":"metal","tint":"D8A74D","box":[-390,270,1838,390,335,1865]}
+{"id":"balcony_slab","name":"Cantilevered Marble Royal Balcony","surface":"stone","tint":"E8D6B8","box":[-810,1660,1610,810,1790,2110]}
+{"id":"balcony_window_frame","name":"State Room Arched Window Frame","surface":"stone","tint":"F3E2C3","extrude":[1640,1700,[[-395,1790],[395,1790],[395,2550],[280,2750],[0,2910],[-280,2750],[-395,2550]]]}
+{"id":"balcony_glazing","name":"State Room Peacock Blue Glazing","surface":"plain","tint":"30627D","extrude":[1695,1725,[[-310,1800],[310,1800],[310,2520],[215,2680],[0,2800],[-215,2680],[-310,2520]]]}
+{"id":"window_mullion","name":"Golden State Room Window Mullion","surface":"metal","tint":"DDB059","box":[-23,1800,1720,23,2790,1750]}
+{"id":"balcony_handrail","name":"Gilded Balcony Gallery Handrail","surface":"metal","tint":"E2B04E","box":[-790,2130,2020,790,2200,2100]}
+{"id":"balcony_west_post","name":"Western Marble Balcony Baluster","surface":"stone","tint":"F0DFBF","box":[650,1790,2010,770,2130,2110]}
+{"id":"balcony_east_post","name":"Eastern Marble Balcony Baluster","surface":"stone","tint":"F0DFBF","box":[-770,1790,2010,-650,2130,2110]}
+{"id":"balcony_midwest_post","name":"Inner Western Marble Baluster","surface":"stone","tint":"F0DFBF","box":[180,1790,2020,270,2130,2100]}
+{"id":"balcony_mideast_post","name":"Inner Eastern Marble Baluster","surface":"stone","tint":"F0DFBF","box":[-270,1790,2020,-180,2130,2100]}
+{"commit":true}

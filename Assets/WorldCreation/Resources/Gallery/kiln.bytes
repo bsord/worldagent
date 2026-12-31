@@ -1,0 +1,20 @@
+{"create":"vesper_lantern","name":"Vesper Art Nouveau Garden Lantern","at":[2250,133,-4620]}
+{"id":"basalt_foot","name":"Carved black basalt spreading foot","surface":"stone","tint":"292B2B","look":[3,52,0],"relief":75,"revolve":[0,0,32,[[0,442],[12,470],[44,470],[65,454],[91,395],[112,368]]]}
+{"id":"foot_gilding","name":"Raised polished brass foot fillet","surface":"metal","tint":"E8BA68","look":[88,19,0],"relief":20,"shell":[0,0,32,[[42,473,451],[55,468,447]]]}
+{"id":"bronze_pedestal","name":"Flared antique bronze lily pedestal","surface":"metal","tint":"926032","look":[79,32,0],"relief":20,"revolve":[0,0,28,[[108,369],[126,377],[143,353],[174,283],[216,208],[279,145],[341,119],[374,132]]]}
+{"id":"stone_balauster","name":"Turned midnight stone baluster","surface":"stone","tint":"252D2D","look":[4,42,0],"relief":75,"revolve":[0,0,24,[[365,126],[397,160],[447,175],[504,139],[553,112]]]}
+{"id":"knop_girdle","name":"Bright brass baluster girdle","surface":"metal","tint":"F0C777","look":[89,17,0],"relief":20,"shell":[0,0,24,[[438,178,165],[454,178,164]]]}
+{"id":"lamp_socket","name":"Turned bronze globe socket","surface":"metal","tint":"B37A3C","look":[81,27,0],"relief":20,"revolve":[0,0,20,[[541,115],[583,142],[666,82],[715,113]]]}
+{"id":"chalice","name":"Open hollow bronze lotus chalice","surface":"metal","tint":"A56C36","look":[80,29,0],"relief":20,"shell":[0,0,28,[[576,142,104],[612,170,139],[666,237,211],[710,256,230]]]}
+{"id":"chalice_lip","name":"Polished rolled chalice lip","surface":"metal","tint":"F1C879","look":[90,17,0],"relief":20,"shell":[0,0,28,[[699,259,231],[718,262,228]]]}
+{"id":"amber_orb","name":"Luminous honey amber glass globe","surface":"plain","tint":"FFB34F","look":[3,16,94],"relief":0,"lamp":[2500,85],"ellipsoid":[0,858,0,177,177,177,24]}
+{"id":"reed_front_left","name":"Front left swept gilded reed","surface":"metal","tint":"D7A453","look":[85,23,0],"relief":20,"extrude":[74,96,[[210,706],[236,706],[250,755],[242,821],[222,905],[229,978],[259,1058],[235,1058],[208,981],[202,904],[224,817],[230,760]]]}
+{"id":"reed_front_right","name":"Front right swept gilded reed","surface":"metal","tint":"D7A453","look":[85,23,0],"relief":20,"extrude":[74,96,[[-236,706],[-210,706],[-230,760],[-224,817],[-202,904],[-208,981],[-235,1058],[-259,1058],[-229,978],[-222,905],[-242,821],[-250,755]]]}
+{"id":"reed_back_left","name":"Rear left swept gilded reed","surface":"metal","tint":"CA9548","look":[85,24,0],"relief":20,"extrude":[-96,-74,[[210,706],[236,706],[250,755],[242,821],[222,905],[229,978],[259,1058],[235,1058],[208,981],[202,904],[224,817],[230,760]]]}
+{"id":"reed_back_right","name":"Rear right swept gilded reed","surface":"metal","tint":"CA9548","look":[85,24,0],"relief":20,"extrude":[-96,-74,[[-236,706],[-210,706],[-230,760],[-224,817],[-202,904],[-208,981],[-235,1058],[-259,1058],[-229,978],[-222,905],[-242,821],[-250,755]]]}
+{"id":"canopy","name":"Hollow sweeping bronze flower canopy","surface":"metal","tint":"80502B","look":[81,31,0],"relief":20,"shell":[0,0,28,[[1042,304,247],[1066,310,237],[1095,242,213],[1159,146,120],[1221,83,60]]]}
+{"id":"canopy_edge","name":"Fine luminous polished canopy edging","surface":"metal","tint":"F0C571","look":[89,18,0],"relief":20,"shell":[0,0,28,[[1044,310,292],[1058,314,294]]]}
+{"id":"crown_stone","name":"Carved basalt crown jewel","surface":"stone","tint":"263131","look":[5,39,0],"relief":75,"revolve":[0,0,24,[[1205,87],[1228,111],[1262,105],[1290,69]]]}
+{"id":"flame_finial","name":"Polished brass flame finial","surface":"metal","tint":"E5B35C","look":[88,20,0],"relief":20,"revolve":[0,0,20,[[1281,72],[1294,78],[1307,61],[1322,42],[1346,47],[1377,28],[1400,0]]]}
+{"end":true}
+{"commit":true}

@@ -1,0 +1,5 @@
+{"image":"tile","prompt":"Warm occupied timber interior beyond window glazing","targets":["house.cathedral_glass","house.wing_glass","house.return_glass"]}
+{"finish":"house.cathedral_glass","surface":"plain","tileMm":2400,"look":[14,15,65],"fit":true,"tint":"FFF1E5"}
+{"finish":"house.wing_glass","surface":"plain","tileMm":2400,"look":[14,15,65],"fit":true,"tint":"FFF1E5"}
+{"finish":"house.return_glass","surface":"plain","tileMm":2400,"look":[14,15,65],"fit":true,"tint":"FFF1E5"}
+{"commit":true}

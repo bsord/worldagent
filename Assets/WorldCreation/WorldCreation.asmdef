@@ -1,0 +1,4 @@
+{
+  "name": "WorldCreation",
+  "references": ["Unity.XR.Interaction.Toolkit", "UnityEngine.UI", "Unity.InputSystem","Unity.XR.CoreUtils", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"]
+}

@@ -1,0 +1,32 @@
+{"image":"sky","prompt":"A majestic original seamless 360 degree equirectangular alpine blue hour panorama, immersive fine art cinematic landscape. Distant serrated snow-covered alpine peaks encircle a still northern sound, silver glacier faces catching the last pale rose alpenglow, layered indigo foothills fading into luminous blue atmospheric mist along the horizon. Above, magnificent sweeping ribbons of luminous jade, turquoise and pale mint aurora borealis curl in delicate translucent vertical curtains across a deep sapphire and midnight violet sky, scattered with thousands of fine pinpoint stars and a subtle Milky Way. Rich restrained color, extraordinary depth and clarity, natural elegant lighting, unobstructed horizon, dark blue water below, no buildings, people, boats, lettering or foreground objects."}
+{"image":"tile","prompt":"Seamless repeating square material texture of lavish honed ivory travertine for an Art Deco observatory terrace. Orthographic overhead view, warm pearl ivory limestone, subtle pale champagne mineral bands, delicate natural elongated pores, faint silvery beige wisps, fine filled stone grain and sophisticated restrained variation. Luxurious polished architectural stone, even diffuse illumination, edge-to-edge continuous stone, no grout, tile borders, objects, shadows or perspective.","targets":["@floor"]}
+{"create":"planetarium","name":"Aurora Grand Planetarium","at":[0,0,-10300]}
+{"id":"floating_plinth","name":"Swept bronze floating foundation","surface":"metal","tint":"80512E","look":[78,32,0],"revolve":[0,0,40,[[-370,2020],[-310,2470],[-190,2900],[-60,3230],[20,3450],[100,3500],[180,3470],[230,3260],[330,3210],[370,3030]]]}
+{"id":"promenade_edge","name":"Golden promenade bullnose","surface":"metal","tint":"E8B961","look":[85,22,0],"revolve":[0,0,40,[[345,3050],[385,3200],[455,3200],[500,3060]]]}
+{"id":"lantern_glass","name":"Luminous amber window gallery","surface":"plain","tint":"FFD18A","look":[5,24,72],"radial":[0,610,0,2190,2190,2140,40]}
+{"id":"gallery_sill","name":"Deep teal gallery pedestal","surface":"metal","tint":"15515A","look":[56,30,0],"revolve":[0,0,40,[[490,2830],[550,2870],[670,2730],[740,2680]]]}
+{"id":"column_a","name":"Front left champagne brass column","surface":"metal","tint":"E4B76B","look":[82,24,0],"radial":[637,690,2376,145,115,2110,10]}
+{"id":"column_b","name":"Front right champagne brass column","surface":"metal","tint":"E4B76B","look":[82,24,0],"radial":[-637,690,2376,145,115,2110,10]}
+{"id":"column_c","name":"Left entrance brass column","surface":"metal","tint":"E4B76B","look":[82,24,0],"radial":[1740,690,1740,145,115,2110,10]}
+{"id":"column_d","name":"Right entrance brass column","surface":"metal","tint":"E4B76B","look":[82,24,0],"radial":[-1740,690,1740,145,115,2110,10]}
+{"id":"column_e","name":"Left forward gallery column","surface":"metal","tint":"D9A654","look":[82,24,0],"radial":[2376,690,637,145,115,2110,10]}
+{"id":"column_f","name":"Right forward gallery column","surface":"metal","tint":"D9A654","look":[82,24,0],"radial":[-2376,690,637,145,115,2110,10]}
+{"id":"column_g","name":"Left aft gallery column","surface":"metal","tint":"D9A654","look":[82,24,0],"radial":[2376,690,-637,145,115,2110,10]}
+{"id":"column_h","name":"Right aft gallery column","surface":"metal","tint":"D9A654","look":[82,24,0],"radial":[-2376,690,-637,145,115,2110,10]}
+{"id":"column_i","name":"Left rear arcade column","surface":"metal","tint":"E4B76B","look":[82,24,0],"radial":[1740,690,-1740,145,115,2110,10]}
+{"id":"column_j","name":"Right rear arcade column","surface":"metal","tint":"E4B76B","look":[82,24,0],"radial":[-1740,690,-1740,145,115,2110,10]}
+{"id":"column_k","name":"Rear left axial column","surface":"metal","tint":"E4B76B","look":[82,24,0],"radial":[637,690,-2376,145,115,2110,10]}
+{"id":"column_l","name":"Rear right axial column","surface":"metal","tint":"E4B76B","look":[82,24,0],"radial":[-637,690,-2376,145,115,2110,10]}
+{"id":"crown_cornice","name":"Stepped gilded arcade cornice","surface":"metal","tint":"DFAD55","look":[86,23,0],"revolve":[0,0,40,[[2680,2650],[2750,2750],[2840,2780],[2910,2940],[2990,2960],[3050,2730]]]}
+{"id":"celestial_dome","name":"Layered peacock turquoise cupola","surface":"metal","tint":"168F91","look":[48,27,0],"revolve":[0,0,40,[[3020,2680],[3130,2700],[3260,2510],[3350,2490],[3540,2410],[3880,2200],[4240,1840],[4550,1380],[4770,850],[4860,390]]]}
+{"id":"dome_girdle","name":"Polished gold dome equator","surface":"metal","tint":"F1C56D","look":[88,20,0],"revolve":[0,0,40,[[3240,2520],[3280,2570],[3340,2570],[3380,2490]]]}
+{"id":"spire","name":"Sculpted astronomical brass finial","surface":"metal","tint":"EAB85E","look":[88,21,0],"revolve":[0,0,24,[[4800,540],[4880,570],[4960,410],[5020,270],[5140,190],[5250,105],[5660,25]]]}
+{"id":"portal","name":"Midnight enamel entrance portal","surface":"metal","tint":"123842","look":[52,29,0],"box":[-475,735,2140,475,2580,2230]}
+{"id":"portal_inlay","name":"Entrance vertical gold inlay","surface":"metal","tint":"F1C56B","look":[85,21,0],"box":[-28,740,2228,28,2570,2250]}
+{"id":"sunburst","name":"Eight point celestial door jewel","surface":"metal","tint":"FAD17A","look":[75,20,0],"extrude":[2250,2290,[[0,2340],[80,1940],[335,1830],[80,1720],[0,1320],[-80,1720],[-335,1830],[-80,1940]]]}
+{"id":"pole_star","name":"Radiant pearl summit orb","surface":"plain","tint":"FFF0B8","look":[8,18,85],"ellipsoid":[0,5580,0,175,175,175,16]}
+{"end":true}
+{"move":"sailboat","by":[-6550,0,2000]}
+{"floor":[-6500,-5800,6500,1000],"surface":"stone","tint":"FFFDF7"}
+{"lighting":[-38,19,108],"sun":"FFD6AE","ambient":"7189B3"}
+{"commit":true}

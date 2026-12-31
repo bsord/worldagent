@@ -1,0 +1,6 @@
+{
+  "name": "WorldCreation.Tests",
+  "references": ["WorldCreation", "Unity.XR.Interaction.Toolkit"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

@@ -1,0 +1,18 @@
+{"ground":"planetarium","level":-460,"embed":150}
+{"water":"sound","tint":"052335","ripples":33}
+{"move":"sailboat","by":[-5200,0,-2550]}
+{"create":"viaduct","name":"Granite Approach","at":[0,0,-5800]}
+{"id":"pier","name":"Granite Breakwater","surface":"stone","tint":"645E50","box":[-1450,-900,-2080,1450,95,110],"look":[0,83,0]}
+{"id":"step_0","name":"Cut limestone 0","surface":"stone","tint":"EAD6B6","box":[-1340,80,-345,1340,138,6],"look":[0,46,0]}
+{"id":"step_1","name":"Cut limestone 1","surface":"stone","tint":"EAD6B6","box":[-1340,80,-690,1340,177,-339],"look":[0,46,0]}
+{"id":"step_2","name":"Cut limestone 2","surface":"stone","tint":"EAD6B6","box":[-1340,80,-1035,1340,216,-684],"look":[0,46,0]}
+{"id":"step_3","name":"Cut limestone 3","surface":"stone","tint":"EAD6B6","box":[-1340,80,-1380,1340,255,-1029],"look":[0,46,0]}
+{"id":"step_4","name":"Cut limestone 4","surface":"stone","tint":"EAD6B6","box":[-1340,80,-1725,1340,294,-1374],"look":[0,46,0]}
+{"id":"east","name":"Low parapet east","surface":"stone","tint":"92816D","box":[-1556,-840,-1830,-1324,397,0],"look":[0,76,0]}
+{"id":"east_trim","name":"Cap east","surface":"metal","tint":"AB8858","box":[-1564,397,-1840,-1316,432,0],"look":[62,36,0]}
+{"id":"east_light","name":"Amber strip east","surface":"plain","tint":"FFC46F","box":[-1559,326,-1810,-1321,350,-25],"look":[0,48,89]}
+{"id":"west","name":"Low parapet west","surface":"stone","tint":"92816D","box":[1324,-840,-1830,1556,397,0],"look":[0,76,0]}
+{"id":"west_trim","name":"Cap west","surface":"metal","tint":"AB8858","box":[1316,397,-1840,1564,432,0],"look":[62,36,0]}
+{"id":"west_light","name":"Amber strip west","surface":"plain","tint":"FFC46F","box":[1321,326,-1810,1559,350,-25],"look":[0,48,89]}
+{"end":true}
+{"commit":true}

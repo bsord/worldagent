@@ -1,0 +1,4 @@
+shift link_r 0 0 .25
+scale link_r 1.2
+paint link_l E87942
+focus link_r
