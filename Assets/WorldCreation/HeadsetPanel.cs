@@ -48,7 +48,7 @@ namespace WorldCreation
             right.TryGetFeatureValue(CommonUsages.primary2DAxisClick,out stick);
             if(stick && !stickWas && ready) world.SketchInk=(world.SketchInk+1)%LakeOverlook.Inks.Length;
             stickWas=stick;
-            bool show=ready && (squeeze>.02f || grip);
+            bool show=ready && (squeeze>.02f || grip || holding!=null);
             if(show && !beam)
             {
                 beam=new GameObject("Pointing beam").AddComponent<LineRenderer>();
@@ -68,7 +68,8 @@ namespace WorldCreation
                 beam.SetPosition(0,origin);
                 beam.SetPosition(1,origin+forward*60);
                 // Holding the grip paints where the beam lands.
-                if(grip) world.SketchTo(new Ray(origin,forward));
+                if(grip && holding==null) world.SketchTo(new Ray(origin,forward));
+                else if(pull && !triggerWas && PlaceHeld(world,new Ray(origin,forward))) right.SendHapticImpulse(0,.5f,.05f);
                 else if(pull && !triggerWas)
                 {
                     // A quick second pull marks the whole thing instead of one part.
@@ -96,6 +97,7 @@ namespace WorldCreation
         void BrowseHistory(LakeOverlook world)
         {
             var left=InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
+            if(shelfOpen) { history=-1; historyArmed=false; return; }
             if(!focused || !Application.isFocused || talk.Active || world.Busy || world.Conversation.Count==0 ||
                 !left.TryGetFeatureValue(CommonUsages.primaryButton,out bool older) ||
                 !left.TryGetFeatureValue(CommonUsages.secondaryButton,out bool close))
@@ -121,6 +123,10 @@ namespace WorldCreation
 
         void BuildHeadset()
         {
+            shelfHost=panel;
+            shelfPanel=null;
+            shelfOpen=false;
+            holding=null;
 #if UNITY_ANDROID && !UNITY_EDITOR
             headsetSlot=new AndroidKeySlot();
             dictation=new QuestDictation();
@@ -199,6 +205,7 @@ namespace WorldCreation
             var world=builder.Landscape;
             BrowseHistory(world);
             var right=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
+            if(immersive) PollShelf(world);
             PointWithController(world,right);
             bool held=false, cancel=false;
             bool connected=focused && Application.isFocused && XRSettings.isDeviceActive &&
@@ -356,7 +363,19 @@ namespace WorldCreation
                 if(!pillTyping && !listening && !Waiting) sub=Keys("Hold B and say what it should become   ·   Stick click changes ink","Enter to say what it should become   ·   1-9 ink   ·   Esc to clear");
             }
             else if(!world.Busy && !browsing && !pillTyping && !listening && !Waiting && !world.Reviewing && world.Count>0 && !world.LoadingSound && world.Conversation.Count==0)
-                sub=Keys(Hint+"   ·   Trigger points   ·   Grip sketches","Click to point, double click for the whole thing   ·   Shift+drag to sketch");
+                sub=Keys(Hint+"   ·   Trigger points   ·   Grip sketches   ·   Left stick click for library","Click to point, double click for the whole thing   ·   Shift+drag to sketch   ·   L for library");
+            if(holding!=null && !world.Busy)
+            {
+                title="Library";
+                main="Placing "+holdingName;
+                sub=Keys("Aim and pull the right trigger where it should go   ·   Left stick click to cancel","Click where it should go   ·   Esc to cancel");
+            }
+            else if(shelfOpen && !world.Busy)
+            {
+                title="Library";
+                main="Choose something to place";
+                sub=Keys("Left stick to choose   ·   Left trigger to take","Arrows to choose   ·   Enter to take   ·   L to close");
+            }
             if(talk.Confirming){main=world.Reviewing?"Undo changes?":"Cancel this change?";sub="Keep holding A to confirm";}
             feedback.rectTransform.anchoredPosition=new Vector2(44,title==""?14:2);
             feedback.rectTransform.sizeDelta=new Vector2(494,title==""?69:60);

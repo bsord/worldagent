@@ -49,6 +49,10 @@ namespace WorldCreation
             bool tab=k!=null && k.tabKey.wasPressedThisFrame;
             // Left click marks or unmarks what the cursor touches as context for the next request.
             var mouse=UnityEngine.InputSystem.Mouse.current;
+            {
+                var view=inspection && inspection.enabled ? inspection : builder.View;
+                if(TickShelfDesktop(world,k,UnityEngine.InputSystem.Mouse.current,view)) { RefreshHeadset(); return; }
+            }
             // Shift + left drag paints a sketch stroke. Number keys pick the ink, Ctrl+Z removes the last stroke.
             if(mouse!=null && !world.Busy && history<0)
             {

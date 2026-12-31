@@ -12,8 +12,10 @@ namespace WorldCreation
     // and attachments. The agent chooses the key, name and tags when saving.
     public sealed partial class LakeOverlook
     {
-        sealed class Saved
+        internal sealed class Saved
         {
+            public byte[] Thumb;
+            public Texture2D Picture;
             public string Key,Name,About,File;
             public string[] Tags;
             public Vector3 Size;
@@ -45,14 +47,115 @@ namespace WorldCreation
 
         static Saved Header(BinaryReader r)
         {
-            if(r.ReadInt32()!=ShelfMagic || r.ReadInt32()!=1) throw new FormatException("Library file version");
+            if(r.ReadInt32()!=ShelfMagic) throw new FormatException("Library file");
+            int version=r.ReadInt32();
+            if(version!=1 && version!=2) throw new FormatException("Library file version");
             var item=new Saved {Key=r.ReadString(),Name=r.ReadString(),About=r.ReadString()};
             item.Tags=new string[r.ReadInt32()];
             for(int i=0;i<item.Tags.Length;i++) item.Tags[i]=r.ReadString();
             item.Size=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
             item.Entities=r.ReadInt32();
             item.Triangles=r.ReadInt32();
+            if(version>=2) { int size=r.ReadInt32(); if(size>0) item.Thumb=r.ReadBytes(size); }
             return item;
+        }
+
+        internal List<Saved> ShelfItems { get { LoadShelf(); return shelf.Values.OrderBy(i=>i.Name).ToList(); } }
+
+        internal Texture2D ShelfPicture(Saved item)
+        {
+            if(!item.Picture && item.Thumb!=null)
+            {
+                item.Picture=new Texture2D(2,2,TextureFormat.RGBA32,false) {name="Library picture "+item.Key,wrapMode=TextureWrapMode.Clamp};
+                item.Picture.LoadImage(item.Thumb,true);
+            }
+            return item.Picture;
+        }
+
+        // A small picture of the saved entities alone, for the library browser.
+        byte[] Snapshot(List<Transform> family,Bounds bounds)
+        {
+            const int layer=30;
+            var layers=family.Select(t=>t.gameObject.layer).ToArray();
+            var go=new GameObject("Library snapshot");
+            RenderTexture target=null;
+            var before=RenderTexture.active;
+            try
+            {
+                foreach(var t in family) t.gameObject.layer=layer;
+                var eye=go.AddComponent<Camera>();
+                eye.enabled=false;
+                eye.stereoTargetEye=StereoTargetEyeMask.None;
+                eye.cullingMask=1<<layer;
+                eye.clearFlags=CameraClearFlags.SolidColor;
+                eye.backgroundColor=new Color(.075f,.13f,.18f,1);
+                eye.fieldOfView=30;
+                float radius=Mathf.Max(.05f,bounds.extents.magnitude);
+                float distance=radius/Mathf.Sin(15*Mathf.Deg2Rad)*1.02f;
+                eye.transform.position=bounds.center+new Vector3(-.55f,.38f,.75f).normalized*distance;
+                eye.transform.LookAt(bounds.center);
+                eye.nearClipPlane=Mathf.Max(.01f,distance-radius*1.5f);
+                eye.farClipPlane=distance+radius*1.5f;
+                target=RenderTexture.GetTemporary(256,256,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+                eye.targetTexture=target;
+                eye.Render();
+                RenderTexture.active=target;
+                var copy=new Texture2D(256,256,TextureFormat.RGBA32,false);
+                copy.ReadPixels(new Rect(0,0,256,256),0,0);
+                copy.Apply();
+                byte[] png=copy.EncodeToPNG();
+                Destroy(copy);
+                return png;
+            }
+            catch(Exception e)
+            {
+                Debug.LogWarning("[Library] picture failed / "+e.GetType().Name);
+                return null;
+            }
+            finally
+            {
+                RenderTexture.active=before;
+                if(target) RenderTexture.ReleaseTemporary(target);
+                for(int i=0;i<family.Count;i++) family[i].gameObject.layer=layers[i];
+                go.SetActive(false);
+                Destroy(go);
+            }
+        }
+
+        // Direct placement from the library browser, without a model request. Returns null or the problem.
+        internal string PlaceFromLibrary(string key,Ray ray)
+        {
+            LoadShelf();
+            if(Busy || current==null) return "Busy";
+            if(!shelf.TryGetValue(key,out var item)) return "No longer in the library";
+            Vector3 spot;
+            if(Reach(ray,out float distance,out _,out _,out _)) spot=ray.GetPoint(distance);
+            else if(ray.direction.y<-.01f) spot=ray.GetPoint(Mathf.Min(-ray.origin.y/ray.direction.y,200));
+            else return "Aim at a surface or the ground";
+            string id=key.Length>23?key.Substring(0,23):key;
+            int n=2;
+            while(current.items.ContainsKey(id+"_"+n)) n++;
+            id+="_"+n;
+            RestLife();
+            cornerBudget=150000-current.meshes.Sum(m=>m.vertexCount);
+            created=0;
+            var step=new WorldActions.Step {Op="place",Id=id,Values=new[]{(int)Mm(spot.x),(int)Mm(spot.y),(int)Mm(spot.z)},Shelf=new ShelfOp {Key=key}};
+            try { Place(item,step); }
+            catch(FormatException e)
+            {
+                FinishLife(false);
+                placed.Clear();
+                return e.Message=="World vertex budget"?"This world is too full for "+item.Name:e.Message;
+            }
+            FinishLife(true);
+            placed.Clear();
+            ClearPointing();
+            Revision++;
+            RefreshLighting();
+            Conversation.Add("Place "+item.Name+" from my library","Placed "+item.Name+".","Applied",id,new[]{"place "+key+" as "+id},new[]{"Placed "+item.Name+" from your library"});
+            Status="World revision "+Revision;
+            Debug.Log($"[Library] placed {key} as {id} at {XYZ(spot)} / world {Revision}");
+            return null;
         }
 
         string ShelfInfo()
@@ -170,6 +273,7 @@ namespace WorldCreation
             foreach(var t in family) bounds.Encapsulate(t.GetComponent<MeshRenderer>().bounds);
             var textures=new List<Texture>();
             int triangles=0;
+            byte[] thumb=Snapshot(family,bounds);
             Directory.CreateDirectory(ShelfFolder);
             string file=Path.Combine(ShelfFolder,op.Key+".thing");
             using var body=new MemoryStream();
@@ -253,17 +357,19 @@ namespace WorldCreation
             }
             using(var w=new BinaryWriter(File.Create(file)))
             {
-                w.Write(ShelfMagic);w.Write(1);
+                w.Write(ShelfMagic);w.Write(2);
                 w.Write(op.Key);w.Write(op.Name);w.Write(op.About);
                 w.Write(op.Tags.Length);
                 foreach(string tag in op.Tags) w.Write(tag);
                 Put(w,bounds.size);
                 w.Write(family.Count);w.Write(triangles);
+                w.Write(thumb?.Length??0);
+                if(thumb!=null) w.Write(thumb);
                 w.Write(textures.Count);
                 foreach(var texture in textures) { byte[] png=Png(texture); w.Write(png.Length);w.Write(png); }
                 w.Write(body.ToArray());
             }
-            shelf[op.Key]=new Saved {Key=op.Key,Name=op.Name,About=op.About,Tags=op.Tags,Size=bounds.size,Entities=family.Count,Triangles=triangles,File=file};
+            shelf[op.Key]=new Saved {Key=op.Key,Name=op.Name,About=op.About,Tags=op.Tags,Size=bounds.size,Entities=family.Count,Triangles=triangles,File=file,Thumb=thumb};
             shelfTextures.Remove(op.Key);
             Debug.Log($"[Library] saved {op.Key} / {op.Name} / {string.Join(",",op.Tags)} / {family.Count} entities / {triangles} triangles / {textures.Count} textures / {new FileInfo(file).Length/1024} KB");
         }

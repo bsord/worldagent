@@ -395,6 +395,11 @@ namespace WorldCreation
             return SketchCount+" strokes";
         }
         public string LibraryReport=>ShelfInfo();
+        public string PlaceFromEditor(string key,float u,float v)
+        {
+            var eye=Camera.allCameras.Where(c=>c.enabled && c.targetTexture==null).OrderByDescending(c=>c.depth).FirstOrDefault();
+            return eye?PlaceFromLibrary(key,eye.ViewportPointToRay(new Vector3(u,v,0)))??"placed":"no camera";
+        }
         public string EditorReport=>$"revision {Revision} items {Count} life {LifeCount} busy {Busy} reviewing {Reviewing} partial {PartialPreview} canKeep {CanKeep} / {Status} / answer: {LatestAnswer} / first {FirstActionSeconds:F1}s total {RequestSeconds:F1}s / {string.Join(", ",lifeSpecs.Values.Select(s=>s.Key+" ("+s.Brief+")"))}";
 #endif
 

@@ -16,6 +16,7 @@ static class AgentBridge
     const string Scene = "Assets/Scenes/WorldPrototype.unity";
     static double next;
     static bool autoKeep;
+    static int releaseKey;
 
     static AgentBridge()
     {
@@ -59,6 +60,8 @@ static class AgentBridge
                 File.WriteAllText("Temp/AgentAsk.txt", live.EditorReport);
             }
         }
+        if (releaseKey > 0 && --releaseKey == 0 && UnityEngine.InputSystem.Keyboard.current != null)
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(UnityEngine.InputSystem.Keyboard.current, new UnityEngine.InputSystem.LowLevel.KeyboardState());
         if (!File.Exists(CommandFile)) return;
         string command;
         try { command = File.ReadAllText(CommandFile).Trim(); File.Delete(CommandFile); }
@@ -109,6 +112,9 @@ static class AgentBridge
             case "cancel":
             case "report":
             case "library":
+            case "shelf":
+            case "placeheld":
+            case "key":
             case "sketch":
             case "point":
                 var world = UnityEngine.Object.FindAnyObjectByType<WorldCreation.LakeOverlook>();
@@ -126,7 +132,21 @@ static class AgentBridge
                 }
                 if (verb == "sketch")
                     return world.SketchFromEditor(Array.ConvertAll(argument.Split(' '), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)));
+                if (verb == "shelf") return UnityEngine.Object.FindAnyObjectByType<WorldCreation.CreationPanel>().ShelfFromEditor(argument);
                 if (verb == "library") return world.LibraryReport;
+                if (verb == "placeheld")
+                {
+                    var a = argument.Split(' ');
+                    return world.PlaceFromEditor(a[0], float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture), float.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture));
+                }
+                if (verb == "key")
+                {
+                    var device = UnityEngine.InputSystem.Keyboard.current;
+                    var key = (UnityEngine.InputSystem.Key)Enum.Parse(typeof(UnityEngine.InputSystem.Key), argument, true);
+                    UnityEngine.InputSystem.InputSystem.QueueStateEvent(device, new UnityEngine.InputSystem.LowLevel.KeyboardState(key));
+                    releaseKey = 2;
+                    return "pressed " + key;
+                }
                 if (verb == "keep") world.KeepActions();
                 if (verb == "cancel") world.Cancel();
                 return world.EditorReport;
