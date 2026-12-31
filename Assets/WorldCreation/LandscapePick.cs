@@ -26,34 +26,7 @@ namespace WorldCreation
         internal string Point(Ray ray,float reach=600)
         {
             if(current==null || Busy) return null;
-            float best=reach;
-            string id=null;
-            int slot=0;
-            MeshRenderer hit=null;
-            foreach(var pair in current.items)
-            {
-                var t=pair.Value;
-                if(!t) continue;
-                var renderer=t.GetComponent<MeshRenderer>();
-                var filter=t.GetComponent<MeshFilter>();
-                if(!renderer || !renderer.enabled || !filter || !filter.sharedMesh) continue;
-                if(!renderer.bounds.IntersectRay(ray,out float near) || near>=best) continue;
-                var mesh=filter.sharedMesh;
-                if(!mesh.isReadable) continue;
-                var local=new Ray(t.InverseTransformPoint(ray.origin),t.InverseTransformDirection(ray.direction));
-                var points=mesh.vertices;
-                for(int s=0;s<mesh.subMeshCount;s++)
-                {
-                    var corners=mesh.GetTriangles(s);
-                    for(int i=0;i+2<corners.Length;i+=3)
-                    {
-                        if(!Touch(local,points[corners[i]],points[corners[i+1]],points[corners[i+2]],out float d)) continue;
-                        float distance=Vector3.Distance(ray.origin,t.TransformPoint(local.GetPoint(d)));
-                        if(distance>=best) continue;
-                        best=distance;id=pair.Key;slot=s;hit=renderer;
-                    }
-                }
-            }
+            Reach(ray,out float best,out string id,out int slot,out MeshRenderer hit,reach);
             // Small or distant things such as birds are nearly impossible to touch exactly:
             // a near miss within about two degrees marks them when nothing closer is in the way.
             float nearest=2f;
@@ -94,6 +67,40 @@ namespace WorldCreation
             return label;
         }
 
+        // Nearest surface the ray touches among all entities.
+        bool Reach(Ray ray,out float best,out string id,out int slot,out MeshRenderer hit,float reach=600)
+        {
+            best=reach;id=null;slot=0;hit=null;
+            if(current==null) return false;
+            foreach(var pair in current.items)
+            {
+                var t=pair.Value;
+                if(!t) continue;
+                var renderer=t.GetComponent<MeshRenderer>();
+                var filter=t.GetComponent<MeshFilter>();
+                if(!renderer || !renderer.enabled || !filter || !filter.sharedMesh) continue;
+                if(!renderer.bounds.IntersectRay(ray,out float near) || near>=best) continue;
+                var mesh=filter.sharedMesh;
+                if(!mesh.isReadable) continue;
+                var local=new Ray(t.InverseTransformPoint(ray.origin),t.InverseTransformDirection(ray.direction));
+                if(!pickCache.TryGetValue(mesh,out var shape))
+                    pickCache[mesh]=shape=(mesh.vertices,Enumerable.Range(0,mesh.subMeshCount).Select(mesh.GetTriangles).ToArray());
+                var points=shape.Item1;
+                for(int s=0;s<shape.Item2.Length;s++)
+                {
+                    var corners=shape.Item2[s];
+                    for(int i=0;i+2<corners.Length;i+=3)
+                    {
+                        if(!Touch(local,points[corners[i]],points[corners[i+1]],points[corners[i+2]],out float d)) continue;
+                        float distance=Vector3.Distance(ray.origin,t.TransformPoint(local.GetPoint(d)));
+                        if(distance>=best) continue;
+                        best=distance;id=pair.Key;slot=s;hit=renderer;
+                    }
+                }
+            }
+            return id!=null;
+        }
+
         static bool Touch(Ray ray,Vector3 a,Vector3 b,Vector3 c,out float distance)
         {
             distance=0;
@@ -111,7 +118,9 @@ namespace WorldCreation
             return distance>1e-5f;
         }
 
-        internal void ClearPointing()=>Pointing.Clear();
+        // Mesh data for ray tests, dropped whenever an edit starts because edits change meshes.
+        readonly Dictionary<Mesh,(Vector3[],int[][])> pickCache=new();
+        internal void ClearPointing() { Pointing.Clear(); pickCache.Clear(); }
 
         string PointingInfo()
         {

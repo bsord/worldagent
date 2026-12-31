@@ -31,6 +31,7 @@ namespace WorldCreation
             "animate"=>string.Join("+",Moves.Select(m=>m.Kind)),
             "emit"=>Rate+" per second"+(Glow?" glowing":""),
             "glow"=>Lumens+" lumens"+(Flicker>0?" flickering":""),
+            "walk"=>"walkable",
             _=>(Every==null?"looping ":"occasional ")+Seconds+"s volume "+Volume
         };
 
@@ -40,6 +41,7 @@ namespace WorldCreation
             "{\"emit\":\"ID\",\"slot\":\"smoke\",\"at\":[x,y,z],\"rate\":12,\"life\":[2000,4000],\"speed\":[200,500],\"dir\":[0,1000,0],\"spread\":15,\"size\":[150,900],\"colors\":[\"777777\",\"DDDDDD\"],\"alpha\":[60,0],\"gravity\":-3,\"area\":400,\"glow\":false} particle emitter. rate 1..200 per second, life ms range, speed mm/s range, dir vector, spread cone half-angle 0..90, size start,end mm, colors start,end, alpha start,end percent, gravity percent of g -100..100 (negative rises), area emission disc diameter mm, glow true for additive fire, sparks, embers, fireflies. Use for smoke, steam, flames, mist, spray, rain, snow, dust, leaves, bubbles. {\"emit\":\"ID\",\"slot\":\"smoke\",\"rate\":0} removes. "+
             "{\"glow\":\"ID\",\"slot\":\"flame\",\"at\":[x,y,z],\"rgb\":\"FFB060\",\"range\":4000,\"lumens\":800,\"flicker\":40} point light, flicker 0..100 for candles, fires, torches. lumens 0 removes. "+
             "{\"sound\":\"ID\",\"slot\":\"crackle\",\"at\":[x,y,z],\"volume\":60,\"range\":12000,\"seconds\":6,\"layers\":[[\"noise\",lowHz,highHz,level,attackMs,decayMs,perMinute,jitter],[\"tone\",startHz,endHz,level,attackMs,decayMs,perMinute,jitter]]} synthesizes a looping positional sound audible within range mm. Owner @world is heard everywhere. volume 1..100, {\"sound\":\"ID\",\"slot\":\"crackle\",\"volume\":0} removes. seconds 1..12 loop length, 1-6 layers mixed. Layer kinds: noise (band between two frequencies), tone (sine), buzz (sawtooth), hollow (triangle). Pitched kinds glide from start to end Hz, 20..10000. level 1..100. perMinute 0 is continuous, attack and decay then form a slow swell cycle (surf 2500,3500, steady 0,0). perMinute above 0 gives that many separate events per minute, each shaped by attack and decay (crackle 1,40 at 600, chirp 20,120 at 90, bell 5,2500 at 6). jitter 0..100 randomizes timing, pitch and loudness. Optional \"every\":[minMs,maxMs] plays the clip once at random intervals instead of looping, for calls, bells, horns. Layer several bands and events for believable surf, wind, rain, fire, birds, insects, bells, engines, hums and creaks. "+
+            "{\"walk\":\"ID\",\"on\":true} makes the upward surfaces of an entity walkable: the user can teleport onto it and stand there. Use for paths, bridges, piers, decks, floors, stairs, beaches, plazas, flat rooftops and terrain the user should explore, and whenever asked where they can walk or go. on false removes. Up to 24. "+
             "When you create or rebuild something that naturally moves, glows, smokes, splashes or makes noise, add fitting animate, emit, glow and sound attachments in the same response. When asked to bring the scene to life, attach them to existing entities. ";
 
         static void Check(bool ok,string message) { if(!ok) throw new FormatException(message); }
@@ -72,9 +74,17 @@ namespace WorldCreation
                 "animate"=>new[]{"animate","moves"},
                 "emit"=>new[]{"emit","slot","at","rate","life","speed","dir","spread","size","colors","alpha","gravity","area","glow"},
                 "glow"=>new[]{"glow","slot","at","rgb","range","lumens","flicker"},
+                "walk"=>new[]{"walk","on"},
                 _=>new[]{"sound","slot","at","volume","range","seconds","layers","every"}
             };
             Check(m.Keys.All(allowed.Contains),"Unknown "+op+" field");
+            if(op=="walk")
+            {
+                Check(m.TryGetValue("on",out var on) && on is bool,"walk needs on true or false");
+                s.Slot="ground";
+                s.Remove=!(bool)m["on"];
+                return s;
+            }
             if(op!="animate")
             {
                 Check(m.TryGetValue("slot",out var slot) && slot is string label && label.Length>=2 && label.Length<=16 &&

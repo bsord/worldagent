@@ -63,6 +63,10 @@ static class LifeProbe
             var result = Run(ids, line, "{\"move\":\"house\",\"by\":[0,0,100]}", "{\"commit\":true}");
             Expect(result.Count == 2 && result[0].Op == "move" && result[1].Op == "skipped", "rejects yet continues: " + line);
         }
+        var clamped = Run(ids, "{\"animate\":\"gulls\",\"moves\":[[\"bob\",50,20],[\"sway\",2.6,900]]}", "{\"emit\":\"house\",\"slot\":\"smoke\",\"rate\":900,\"speed\":[500,-20]}", "{\"commit\":true}");
+        Expect(clamped.Count == 2 && clamped[0].Life.Moves[0].V[1] == 100 && clamped[0].Life.Moves[1].V[0] == 3 && clamped[1].Life.Rate == 200 && clamped[1].Life.Speed[0] == 0, "out-of-range numbers are clamped, not rejected: " + string.Join(",", clamped.Select(c => c.Op + " " + c.Name)));
+        var walk = Run(ids, "{\"walk\":\"house\",\"on\":true}", "{\"walk\":\"gulls\",\"on\":false}", "{\"walk\":\"@world\",\"on\":true}", "{\"commit\":true}");
+        Expect(walk.Count(s => s.Op == "walk") == 2 && !walk[0].Life.Remove && walk[1].Life.Remove && walk.Any(s => s.Op == "skipped"), "walkable on, off, and not for @world");
         var twice = Run(ids, "{\"emit\":\"house\",\"slot\":\"smoke\",\"rate\":5}", "{\"emit\":\"house\",\"slot\":\"smoke\",\"rate\":9}", "{\"commit\":true}");
         Expect(twice.Count(s => s.Op == "emit") == 1 && twice.Any(s => s.Op == "skipped"), "same slot twice in one response");
         var removal = Run(ids, "{\"emit\":\"house\",\"slot\":\"smoke\",\"rate\":0}", "{\"animate\":\"gulls\",\"moves\":[]}", "{\"sound\":\"@world\",\"slot\":\"surf\",\"volume\":0}", "{\"glow\":\"house\",\"slot\":\"lamp\",\"lumens\":0}", "{\"commit\":true}");

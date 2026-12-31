@@ -31,10 +31,10 @@ namespace WorldCreation
         bool HeadsetAgent=>immersive && agentMode && builder.Landscape;
         // Right trigger marks what the controller points at. A thin beam shows while the trigger is touched.
         LineRenderer beam;
-        bool triggerWas;
+        bool triggerWas,stickWas;
         void PointWithController(LakeOverlook world,InputDevice right)
         {
-            bool tracked=false,pull=false;
+            bool tracked=false,pull=false,grip=false,stick=false;
             float squeeze=0;
             Vector3 position=default;
             Quaternion rotation=default;
@@ -43,7 +43,11 @@ namespace WorldCreation
                 right.TryGetFeatureValue(CommonUsages.deviceRotation,out rotation) &&
                 right.TryGetFeatureValue(CommonUsages.trigger,out squeeze) && !world.Busy && history<0;
             right.TryGetFeatureValue(CommonUsages.triggerButton,out pull);
-            bool show=ready && squeeze>.02f;
+            right.TryGetFeatureValue(CommonUsages.gripButton,out grip);
+            right.TryGetFeatureValue(CommonUsages.primary2DAxisClick,out stick);
+            if(stick && !stickWas && ready) world.SketchInk=(world.SketchInk+1)%LakeOverlook.Inks.Length;
+            stickWas=stick;
+            bool show=ready && (squeeze>.02f || grip);
             if(show && !beam)
             {
                 beam=new GameObject("Pointing beam").AddComponent<LineRenderer>();
@@ -62,12 +66,16 @@ namespace WorldCreation
                 var forward=(rig?rig.rotation*rotation:rotation)*Vector3.forward;
                 beam.SetPosition(0,origin);
                 beam.SetPosition(1,origin+forward*60);
-                if(pull && !triggerWas)
+                // Holding the grip paints where the beam lands.
+                if(grip) world.SketchTo(new Ray(origin,forward));
+                else if(pull && !triggerWas)
                 {
                     bool marked=world.Point(new Ray(origin,forward))!=null;
                     right.SendHapticImpulse(0,marked?.5f:.15f,.04f);
                 }
             }
+            if(!grip || !show) world.EndStroke();
+            if(beam && show) beam.startColor=beam.endColor=grip?(Color)LakeOverlook.Inks[world.SketchInk].Ink:Color.white;
             triggerWas=pull;
         }
         // The desktop editor shows the same pill as the headset. Typing stands in for holding B.
@@ -336,13 +344,15 @@ namespace WorldCreation
                 sub=Keys("Hold B to reply","Enter to reply")+(world.Conversation.Count>0?Keys("   ·   X for history","   ·   Tab for history"):"");
             }
             else if(world.Conversation.Count>0) sub=Keys(Hint+"   ·   X for history","Describe a change, then press Enter   ·   Tab for history");
-            if(world.Pointing.Count>0 && !world.Busy && !browsing)
+            if((world.Pointing.Count>0 || world.SketchCount>0) && !world.Busy && !browsing)
             {
-                title=PushToTalk.Caption("Pointing at "+world.PointingLabel,0);
-                if(!pillTyping && !listening && !Waiting) sub=Keys("Hold B and say what to do with it   ·   Trigger again to unmark","Enter to say what to do with it   ·   Esc to clear");
+                string drawn=world.SketchCount==0?"":"Sketch of "+world.SketchCount+(world.SketchCount==1?" stroke":" strokes")+" in "+LakeOverlook.Inks[world.SketchInk].Name;
+                string marked=world.Pointing.Count==0?"":"Pointing at "+world.PointingLabel;
+                title=PushToTalk.Caption(drawn+(drawn!="" && marked!=""?"   ·   ":"")+marked,0);
+                if(!pillTyping && !listening && !Waiting) sub=Keys("Hold B and say what it should become   ·   Stick click changes ink","Enter to say what it should become   ·   1-9 ink   ·   Esc to clear");
             }
             else if(!world.Busy && !browsing && !pillTyping && !listening && !Waiting && !world.Reviewing && world.Count>0 && !world.LoadingSound && world.Conversation.Count==0)
-                sub=Keys(Hint+"   ·   Trigger to point at things","Click things to point at them   ·   Enter to type");
+                sub=Keys(Hint+"   ·   Trigger points   ·   Grip sketches","Click to point   ·   Shift+drag to sketch   ·   Enter to type");
             if(talk.Confirming){main=world.Reviewing?"Undo changes?":"Cancel this change?";sub="Keep holding A to confirm";}
             feedback.rectTransform.anchoredPosition=new Vector2(44,title==""?14:2);
             feedback.rectTransform.sizeDelta=new Vector2(494,title==""?69:60);

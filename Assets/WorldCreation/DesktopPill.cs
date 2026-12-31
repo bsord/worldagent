@@ -47,10 +47,20 @@ namespace WorldCreation
             bool tab=k!=null && k.tabKey.wasPressedThisFrame;
             // Left click marks or unmarks what the cursor touches as context for the next request.
             var mouse=UnityEngine.InputSystem.Mouse.current;
-            if(mouse!=null && mouse.leftButton.wasPressedThisFrame && !world.Busy && history<0)
+            // Shift + left drag paints a sketch stroke. Number keys pick the ink, Ctrl+Z removes the last stroke.
+            if(mouse!=null && !world.Busy && history<0)
             {
                 var eye=inspection && inspection.enabled ? inspection : builder.View;
-                if(eye) world.Point(eye.ScreenPointToRay(mouse.position.ReadValue()));
+                bool shift=k!=null && k.shiftKey.isPressed;
+                if(eye && mouse.leftButton.isPressed && (shift || world.Sketching)) world.SketchTo(eye.ScreenPointToRay(mouse.position.ReadValue()));
+                else if(eye && mouse.leftButton.wasPressedThisFrame) world.Point(eye.ScreenPointToRay(mouse.position.ReadValue()));
+                if(!mouse.leftButton.isPressed) world.EndStroke();
+                if(k!=null && !pillTyping)
+                {
+                    var digits=new[]{k.digit1Key,k.digit2Key,k.digit3Key,k.digit4Key,k.digit5Key,k.digit6Key,k.digit7Key,k.digit8Key,k.digit9Key};
+                    for(int i=0;i<digits.Length;i++) if(digits[i].wasPressedThisFrame) world.SketchInk=i;
+                }
+                if(k!=null && k.ctrlKey.isPressed && k.zKey.wasPressedThisFrame) world.UndoStroke();
             }
             if(deskEditing)
             {
@@ -74,7 +84,7 @@ namespace WorldCreation
                     foreach(char c in GUIUtility.systemCopyBuffer??"")
                         if(pillDraft.Length<600) pillDraft+=char.IsControl(c)?' ':c;
                 }
-                if(esc) { pillTyping=false; pillDraft=""; world.ClearPointing(); }
+                if(esc) { pillTyping=false; pillDraft=""; world.ClearPointing(); world.ClearSketch(); }
                 else if(enter && pillDraft.Trim().Length>0)
                 {
                     string text=pillDraft.Trim();
@@ -97,7 +107,7 @@ namespace WorldCreation
                     openedAt=Time.unscaledTime;
                 }
             }
-            else if(esc && world.Pointing.Count>0) world.ClearPointing();
+            else if(esc && (world.Pointing.Count>0 || world.SketchCount>0)) { world.ClearPointing(); world.ClearSketch(); }
             else if(tab && !world.Busy && world.Conversation.Count>0) { history=0; openedAt=Time.unscaledTime; }
             else if(enter && !world.Busy && world.Count>0)
             {

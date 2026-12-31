@@ -108,6 +108,7 @@ static class AgentBridge
             case "keep":
             case "cancel":
             case "report":
+            case "sketch":
             case "point":
                 var world = UnityEngine.Object.FindAnyObjectByType<WorldCreation.LakeOverlook>();
                 if (!EditorApplication.isPlaying || !world) return "no running world";
@@ -122,6 +123,8 @@ static class AgentBridge
                     var uv = argument.Split(' ');
                     return world.PointFromEditor(float.Parse(uv[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(uv[1], System.Globalization.CultureInfo.InvariantCulture));
                 }
+                if (verb == "sketch")
+                    return world.SketchFromEditor(Array.ConvertAll(argument.Split(' '), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)));
                 if (verb == "keep") world.KeepActions();
                 if (verb == "cancel") world.Cancel();
                 return world.EditorReport;

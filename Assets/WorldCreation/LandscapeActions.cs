@@ -80,11 +80,12 @@ namespace WorldCreation
             }
             snapshot.Append(LifeInfo());
             snapshot.Append(PointingInfo());
+            snapshot.Append(SketchInfo());
             string input;
             try { input=Conversation.Context(current.items.Keys)+WorldActions.Input(prompt,snapshot.ToString()); }
             catch(FormatException e) { notice=e.Message; noticeUntil=Time.realtimeSinceStartupAsDouble+6;return false; }
             requestText=prompt;
-            Debug.Log($"[Scene agent] request {input.Length} characters / {current.items.Count} entities / {catalog.Count} regions / {LifeCount} attachments / pointing {PointingLabel}");
+            Debug.Log($"[Scene agent] request {input.Length} characters / {current.items.Count} entities / {catalog.Count} regions / {LifeCount} attachments / pointing {PointingLabel} / sketch {SketchCount} strokes");
             ClearPointing();
             if(provider is QuestOpenAI direct)imageFactory=direct.Image;
             originalInput=input;
@@ -377,6 +378,13 @@ namespace WorldCreation
             if(id=="@world")label="the world";
             if(s.Life!=null)
             {
+                if(s.Op=="walk")
+                {
+                    descriptions.Add(s.Life.Remove?"Closed "+label+" to walking":"Opened "+label+" for walking");
+                    Status="Preview / "+summary;
+                    Debug.Log("[Scene agent] "+Status);
+                    return;
+                }
                 string what=s.Op switch {"animate"=>"motion","emit"=>s.Life.Slot.Replace('_',' ')+" effect","glow"=>s.Life.Slot.Replace('_',' ')+" light",_=>s.Life.Slot.Replace('_',' ')+" sound"};
                 descriptions.Add(s.Life.Remove?"Removed "+what+" from "+label:s.Op=="animate"?"Animated "+label:"Added "+what+" to "+label);
                 Status="Preview / "+summary;
@@ -485,6 +493,7 @@ namespace WorldCreation
             FinishEnvironment(commit);
             FinishMaterials(commit);
             FinishLife(commit);
+            if(sketchSent) ClearSketch();
             foreach(var pair in pendingBuilds)
             {
                 var b=pair.Value;

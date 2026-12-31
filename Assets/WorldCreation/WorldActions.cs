@@ -245,12 +245,12 @@ namespace WorldCreation
 
         Step Decode(Map m)
         {
-            string op=new[]{"animate","emit","glow","sound","floor","lighting","sky","image","ground","water","delete","move","turn","pose","paint","profile","brush","finish","create","replace"}.FirstOrDefault(m.ContainsKey);
+            string op=new[]{"animate","emit","glow","sound","walk","floor","lighting","sky","image","ground","water","delete","move","turn","pose","paint","profile","brush","finish","create","replace"}.FirstOrDefault(m.ContainsKey);
             Check(op!=null,"Unsupported world action");
-            if(op=="animate" || op=="emit" || op=="glow" || op=="sound")
+            if(op=="animate" || op=="emit" || op=="glow" || op=="sound" || op=="walk")
             {
                 var life=LifeSpec.Read(op,m);
-                Check(life.Owner=="@world" ? op!="animate" : known.Contains(life.Owner) || used.Contains(life.Owner),"Unknown entity ID / "+op+" #"+operations);
+                Check(life.Owner=="@world" ? op!="animate" && op!="walk" : known.Contains(life.Owner) || used.Contains(life.Owner),"Unknown entity ID / "+op+" #"+operations);
                 Check(!deleted.Contains(life.Owner),"Already marked for deletion");
                 Check(!seen.Contains("life/"+life.Key),"Conflicting actions");
                 return new Step{Op=op,Id=life.Owner,Life=life,Key="life/"+life.Key};

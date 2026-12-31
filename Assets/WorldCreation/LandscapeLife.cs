@@ -4,6 +4,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
 
 namespace WorldCreation
 {
@@ -23,6 +24,7 @@ namespace WorldCreation
             internal AudioSource Audio;
             internal AudioClip Clip;
             internal Task<float[]> Pending;
+            internal MeshCollider Ground;
             internal double NextPlay;
         }
         sealed class Motion
@@ -66,7 +68,7 @@ namespace WorldCreation
             var owner=LifeOwner(spec.Owner);
             if(!spec.Remove)
             {
-                int limit=spec.Kind switch {"emit"=>12,"glow"=>6,"sound"=>12,_=>48};
+                int limit=spec.Kind switch {"emit"=>12,"glow"=>6,"sound"=>12,"walk"=>24,_=>48};
                 if(lifeSpecs.Values.Count(s=>s.Kind==spec.Kind && s.Key!=spec.Key)>=limit)
                     throw new FormatException("Too many "+spec.Kind+" attachments");
             }
@@ -119,7 +121,8 @@ namespace WorldCreation
             var a=new Attachment {Spec=spec,Owner=owner,Go=go,Local=Delta(spec.At),Body=owner?owner.GetComponent<MeshRenderer>():null};
             try
             {
-                if(spec.Kind=="emit") BuildEmitter(a);
+                if(spec.Kind=="walk") BuildGround(a);
+                else if(spec.Kind=="emit") BuildEmitter(a);
                 else if(spec.Kind=="glow") BuildGlow(a);
                 else BuildSound(a);
             }
@@ -129,8 +132,29 @@ namespace WorldCreation
             Place(a);
         }
 
+        // A walkable entity gets a collider twin that the headset teleport ray can land on.
+        // filterSelectionByHitNormal keeps walls and undersides from being valid landing spots.
+        void BuildGround(Attachment a)
+        {
+            if(!a.Owner) throw new FormatException("walk needs an entity");
+            a.Go.SetActive(false);
+            a.Ground=a.Go.AddComponent<MeshCollider>();
+            a.Ground.sharedMesh=a.Owner.GetComponent<MeshFilter>().sharedMesh;
+            var area=a.Go.AddComponent<TeleportationArea>();
+            area.interactionLayers=int.MinValue; // Existing XRI teleport layer 31, same as the dock.
+            area.matchDirectionalInput=true;
+            area.filterSelectionByHitNormal=true;
+            a.Go.SetActive(true);
+        }
+
         static void Place(Attachment a)
         {
+            if(a.Ground)
+            {
+                var mesh=a.Owner.GetComponent<MeshFilter>().sharedMesh;
+                if(a.Ground.sharedMesh!=mesh) a.Ground.sharedMesh=mesh;
+                a.Go.transform.localScale=a.Owner.lossyScale;
+            }
             if(a.Owner) a.Go.transform.SetPositionAndRotation(a.Owner.TransformPoint(a.Local),a.Owner.rotation);
             else a.Go.transform.position=a.Local;
         }
@@ -359,6 +383,16 @@ namespace WorldCreation
         {
             var eye=Camera.allCameras.Where(c=>c.enabled && c.targetTexture==null).OrderByDescending(c=>c.depth).FirstOrDefault();
             return eye?(Point(eye.ViewportPointToRay(new Vector3(u,v,0)))??"miss")+" / pointing "+PointingLabel+" / "+PointingInfo():"no camera";
+        }
+        public string SketchFromEditor(float[] uv)
+        {
+            var eye=Camera.allCameras.Where(c=>c.enabled && c.targetTexture==null).OrderByDescending(c=>c.depth).FirstOrDefault();
+            if(!eye) return "no camera";
+            for(int i=0;i+1<uv.Length;i+=2)
+                for(int k=0;k<12 && i+3<uv.Length;k++)
+                    SketchTo(eye.ViewportPointToRay(new Vector3(Mathf.Lerp(uv[i],uv[i+2],k/12f),Mathf.Lerp(uv[i+1],uv[i+3],k/12f),0)));
+            EndStroke();
+            return SketchCount+" strokes";
         }
         public string EditorReport=>$"revision {Revision} items {Count} life {LifeCount} busy {Busy} reviewing {Reviewing} partial {PartialPreview} canKeep {CanKeep} / {Status} / answer: {LatestAnswer} / first {FirstActionSeconds:F1}s total {RequestSeconds:F1}s / {string.Join(", ",lifeSpecs.Values.Select(s=>s.Key+" ("+s.Brief+")"))}";
 #endif
